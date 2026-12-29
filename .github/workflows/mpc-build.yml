@@ -1,0 +1,42 @@
+name: Build MPC Plugin v0.3.0
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/mpc-build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract LivEvil DuBox
+        run: unzip -q LivEvilDuBox-0.3.0-source.zip -d source
+
+      - name: Download official MPC SDK
+        run: git clone --depth 1 https://github.com/inmusic-software/mpc-plugin-builder-sdk.git sdk
+
+      - name: Build and validate MPC plugin
+        run: |
+          cp -r source/LivEvilDuBox sdk/plugins/
+          cd sdk
+          git rev-parse HEAD
+          python3 tools/build.py plugins/LivEvilDuBox
+
+      - name: Package MPC beta
+        run: |
+          cd sdk/plugins/LivEvilDuBox/build
+          test -f "KingDubby FXs - VST - LivEvil DuBox/VST/livevil-dubox-arm32.so"
+          zip -r "$GITHUB_WORKSPACE/LivEvilDuBox-MPC-beta.zip" "KingDubby FXs - VST - LivEvil DuBox"
+
+      - name: Upload MPC beta
+        uses: actions/upload-artifact@v4
+        with:
+          name: LivEvilDuBox-MPC-beta
+          path: LivEvilDuBox-MPC-beta.zip
+          if-no-files-found: error
