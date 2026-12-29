@@ -1,0 +1,23 @@
+name: Unpack LivEvil DuBox
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source files
+        run: |
+          unzip -q LivEvilDuBox-0.1.0-source.zip -d "$RUNNER_TEMP"
+          rm -rf "$RUNNER_TEMP/LivEvilDuBox/.github"
+          cp -a "$RUNNER_TEMP/LivEvilDuBox/." .
+          git config user.name "Sherwood Smallidge"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "Unpack LivEvil DuBox source code"
+          git push
