@@ -34,3 +34,9 @@ for row in range(1,8):
         if c['name'] in (f'Row {row} Cut touch',f'Row {row} Rev touch',f'Row {row} Pick touch'):
             assert min(map(int,b['bounds'].split()[2:]))>=48
 print('PASS: stationary scratch wheel and live handle; seven MIDI rows, all binding fields and touch target sizes')
+mod=list(walk(tabs[3]['componentDefinition']))
+assert idx['Wave Shape']==24 and 'Trem Depth' not in idx
+assert any(c['name']=='Wave Shape' and c['type']=='Knob' and f"Parameter {idx['Wave Shape']}" in h for c,h,b in mod)
+assert any(c['name']=='WAVE SHAPE' and c['type']=='Label' for c,h,b in mod)
+assert not any(c['name']=='Reserved' for c,h,b in mod)
+print('PASS: Wave Shape replaces Depth on Mod FX, live knob and native label, no reserved control')

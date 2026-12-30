@@ -11,7 +11,7 @@
 class LivEvilDuBox final : public mpc::Plugin {
     enum P { Output,Input,Record,RecMute,InMute,OutMute,Monitor,AutoPan,
         Transport,Stop,Double,First,Second,Undo,Redo,Speed,Reverse,
-        Pad1,Pad2,Pad3,Pad4,Pre,Trem,TremRate,TremDepth,TremMix,TremShape,
+        Pad1,Pad2,Pad3,Pad4,Pre,Trem,TremRate,TremWaveShape,TremMix,LegacyTremShape,
         Tube,Gain,Bit,Tone,Pan,EchoOn,EchoRate,EchoTone,EchoMix,EchoFeedback,LoopVol,LoopMute,LoopPan,TremPan,VerbOn,VerbTone,VerbDecay,VerbMix,VerbPan,
         PhaseOn,PhaseRate,PhaseRes,PhaseMix,PhasePan,RevEchoOn,RevEchoRate,RevEchoTone,RevEchoMix,RevEchoFeedback,
         ChorusOn,ChorusTime,ChorusRes,ChorusMix,ChorusPan,HPF,HPFRes,LPF,LPFRes,Clear,Rnd,Set1,Set2,Unlatch,
@@ -307,7 +307,7 @@ class LivEvilDuBox final : public mpc::Plugin {
     static mpc::PluginInfo makeInfo(){
         mpc::PluginInfo i;
         i.name="LivEvil DuBox";i.vendor="KingDubby FXs";
-        i.uniqueId=MPC_FOURCC('L','v','D','b');i.version=305;
+        i.uniqueId=MPC_FOURCC('L','v','D','b');i.version=306;
         i.isInstrument=false;i.numInputs=2;i.numOutputs=2;i.wantsMidi=true;
         return i;
     }
@@ -338,9 +338,11 @@ public:
         addParam(mpc::boolParam("pre","FX Pre",false));
         moment("trem","Tremolo");
         addParam(mpc::choiceParam("tremrate","Trem Rate",{"1/128T","1/128","1/128D","1/64T","1/64","1/64D","1/32T","1/32","1/32D","1/16T","1/16","1/16D","1/8T","1/8","1/8D","1/4T","1/4"},16));
-        addParam(mpc::floatParam("tremdepth","Trem Depth",0,1,1));
+        addParam(mpc::floatParam("tremdepth","Wave Shape",0,1,1));
         addParam(mpc::floatParam("tremmix","Trem Mix",0,1,1));
-        addParam(mpc::floatParam("tremshape","Trem Shape",0,1,0));
+        // Keep the old, unused VST slot for compatibility, not on any page.
+        auto legacyShape=mpc::floatParam("tremshape","Reserved",0,1,0);
+        legacyShape.automatable=false;addParam(legacyShape);
         moment("tube","Tube/Bit");
         addParam(mpc::floatParam("gain","Tube Gain",0,1,0));
         addParam(mpc::floatParam("bit","Bit",0,1,0));
@@ -427,11 +429,17 @@ public:
     ~LivEvilDuBox() override {bus_.detach(linkHandle_);}
     bool formatValue(int index,float plain,std::string& out) override {
         if(index>=TableBase&&index<TableEnd&&(index-TableBase)%tableFields==rowChannel&&plain==0){out="—";return true;}
+        if(index==TremWaveShape){
+            if(plain<=.0001f)out="SINE";
+            else if(plain>=.9999f)out="SQUARE";
+            else {char text[16];std::snprintf(text,sizeof(text),"%d%%",int(std::lround(plain*100)));out=text;}
+            return true;
+        }
         if(index==BpmDisplay){char text[32];std::snprintf(text,sizeof(text),"%.1f BPM",double(plain));out=text;return true;}
         return false;
     }
     void saveExtraState(std::vector<uint8_t>& out) override {
-        out={'L','V','M',2,uint8_t(savedValid_.load())};
+        out={'L','V','M',3,uint8_t(savedValid_.load())};
         auto put=[&](std::uint32_t v){for(unsigned j=0;j<4;++j)out.push_back(uint8_t(v>>(j*8)));};
         for(unsigned bank=0;bank<2;++bank)for(unsigned i=0;i<nc;++i)put((bank?saved_[i]:published_[i]).load());
         std::uint32_t generation=0;
@@ -443,7 +451,7 @@ public:
         if(!data||size<5||data[0]!='L'||data[1]!='V'||data[2]!='M')return;
         constexpr size_t snapshotBytes=4*livevil::SnapshotState::wordCount;
         const bool old=data[3]==1&&(size==5+8*nc||size==5+8*(nc-1));
-        const bool current=data[3]==2&&size==5+8*nc+snapshotBytes;
+        const bool current=(data[3]==2||data[3]==3)&&size==5+8*nc+snapshotBytes;
         if(!old&&!current)return;
         unsigned oldCount=old?unsigned((size-5)/8):nc;
         size_t pos=5;
@@ -458,6 +466,13 @@ public:
         if(current)for(auto& v:w)v=getWord();
         livevil::Performance::Presets p{};
         if(!livevil::SnapshotState::unpack(w,p))return;
+        // V1/V2 used this stable slot for depth; wave shape was hardwired
+        // square. Preserve that waveform on migration, not a depth-as-shape.
+        if(data[3]<3){
+            set(TremWaveShape,1.f);
+            constexpr auto slot=unsigned(C::TremWaveShape)-unsigned(C::EchoTime);
+            for(unsigned i=0;i<2;++i)if(p.valid[i])p.values[i][slot]=1;
+        }
         for(unsigned bank=0;bank<2;++bank)for(unsigned i=0;i<nc;++i)(bank?saved_[i]:published_[i]).store(maps[bank][i]);
         savedValid_.store(data[4]!=0);
         stagedSnapshots_.write(livevil::SnapshotState::pack(p));reload_.store(true);
@@ -521,7 +536,7 @@ public:
         flag(Pre,C::Pre);action(EchoOn,C::Echo);choice(EchoRate,C::EchoTime,16);
         value(EchoTone,C::EchoTone);value(EchoMix,C::EchoMix);value(EchoFeedback,C::EchoFeedback);
         action(VerbOn,C::Verb);value(VerbTone,C::VerbTone);value(VerbDecay,C::VerbDecay);value(VerbMix,C::VerbMix);pan(VerbPan,C::VerbPan);
-        action(Trem,C::Trem);choice(TremRate,C::TremTime,16);value(TremDepth,C::TremDepth);value(TremMix,C::TremMix);pan(TremPan,C::TremPan);
+        action(Trem,C::Trem);choice(TremRate,C::TremTime,16);value(TremWaveShape,C::TremWaveShape);value(TremMix,C::TremMix);pan(TremPan,C::TremPan);
         action(PhaseOn,C::Phaser);choice(PhaseRate,C::PhaseTime,16);value(PhaseRes,C::PhaseRes);value(PhaseMix,C::PhaseMix);pan(PhasePan,C::PhasePan);
         action(RevEchoOn,C::ReverseEcho);choice(RevEchoRate,C::ReverseTime,4);value(RevEchoTone,C::ReverseTone);value(RevEchoMix,C::ReverseMix);value(RevEchoFeedback,C::ReverseFeedback);
         action(Tube,C::Tube);value(Gain,C::TubeGain);value(Bit,C::TubeBit);value(Tone,C::TubeTone);pan(Pan,C::TubePan);

@@ -1,7 +1,7 @@
 {
   "name": "LivEvil DuBox",
   "manufacturer": "KingDubby FXs",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "format": "vst2",
   "kind": "effect",
   "uid": "LvDb",
@@ -10,6 +10,6 @@
   "numOutputs": 2,
   "file32": "VST/livevil-dubox-arm32.so",
   "file64": "VST/livevil-dubox-arm64.so",
-  "description": "Seven-page vintage beta, MIDI learn, persistent SET 1/2 snapshots and state restoration fixes, stationary scratch and beat lamp.",
+  "description": "Seven-page vintage beta, MIDI learn, persistent SET 1/2 snapshots, variable tremolo waveform and state restoration, stationary scratch and beat lamp.",
   "author": "Sherwood Smallidge"
 }

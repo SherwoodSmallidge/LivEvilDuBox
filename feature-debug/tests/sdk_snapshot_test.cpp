@@ -45,8 +45,8 @@ struct Instance {
     void release(int k){set(k,0);run();}
     Bytes save(){void* b=nullptr;auto n=call(effGetChunk,0,0,&b);assert(n>0&&b);return {static_cast<unsigned char*>(b),static_cast<unsigned char*>(b)+n};}
     void load(Bytes& b,bool render=true){assert(call(effSetChunk,0,b.size(),b.data())==1);if(render)run();}
-    void values(float mix,float pan,float pre){set(35,mix);set(45,pan);set(21,pre);run();}
-    void check(float mix,float pan,float pre){eq(35,mix);eq(45,pan);eq(21,pre);}
+    void values(float mix,float pan,float pre){set(35,mix);set(45,pan);set(21,pre);set(24,mix);run();}
+    void check(float mix,float pan,float pre,float shape=-1){eq(35,mix);eq(45,pan);eq(21,pre);eq(24,shape<0?mix:shape);}
 };
 static uint32_t u32(const Bytes& b,size_t p){assert(p+4<=b.size());uint32_t v=0;for(unsigned j=0;j<4;++j)v|=uint32_t(b[p+j])<<(8*j);return v;}
 static void put(Bytes& b,size_t p,uint32_t v){assert(p+4<=b.size());for(unsigned j=0;j<4;++j)b[p+j]=uint8_t(v>>(8*j));}
@@ -58,7 +58,7 @@ static size_t extraLengthOffset(const Bytes& b){
 }
 static Bytes legacy(Bytes b,bool shorter=false){
     auto pos=extraLengthOffset(b),extra=pos+4;
-    assert(b[extra+3]==2);b[extra+3]=1;
+    assert(b[extra+3]==3);b[extra+3]=1;
     constexpr auto snapBytes=4*SnapshotState::wordCount;
     b.resize(b.size()-snapBytes);
     if(shorter){
@@ -98,8 +98,13 @@ int main(int argc,char** argv){
         // The older state formats must clear stale snapshots.
         for(bool shorter:{false,true}){
             a.load(chunk);auto old=legacy(chunk,shorter);a.load(old);
-            a.check(.45f,.55f,0);a.tap(67);a.tap(68);a.check(.45f,.55f,0);
+            a.check(.45f,.55f,0,1);a.tap(67);a.tap(68);a.check(.45f,.55f,0,1);
         }
+        // V2 contained depth in the same ordinal; both old snapshots
+        // and the current value migrate to the original square waveform.
+        auto v2=chunk;v2[extraLengthOffset(v2)+7]=2;a.load(v2);
+        a.check(.45f,.55f,0,1);a.tap(67);a.check(.2f,.3f,1,1);
+        a.tap(68);a.check(.8f,.7f,0,1);
         // Unknown or non-finite snapshot words do not partially overwrite banks.
         a.load(chunk);
         auto bad=chunk;put(bad,bad.size()-4,0x7fc00000u);a.load(bad);a.tap(67);a.check(.2f,.3f,1);

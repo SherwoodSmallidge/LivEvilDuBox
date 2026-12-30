@@ -194,7 +194,7 @@ for i,(tab,im) in enumerate(zip(tabs,art)):
     elif i in (2,3):
         add(readout('BPM Display',112,125,182,30,23),*vu_pair(1372,1630,87))
         groups=([('Echo','Echo Timing','Echo Tone','Echo Mix','Echo Feedback'),('Reverse Echo','Reverse Timing','Reverse Tone','Reverse Mix','Reverse Feedback'),('Verb','Verb Tone','Verb Decay','Verb Mix','Verb Pan')] if i==2 else
-                [('Phaser','Phase Timing','Phase Res','Phase Mix','Phase Pan'),('Tremolo','Trem Rate','Trem Depth','Trem Mix','Trem Pan'),('Chorus/Flange','Chorus Time','Chorus Res','Chorus Mix','Chorus Pan')])
+                [('Phaser','Phase Timing','Phase Res','Phase Mix','Phase Pan'),('Tremolo','Trem Rate','Wave Shape','Trem Mix','Trem Pan'),('Chorus/Flange','Chorus Time','Chorus Res','Chorus Mix','Chorus Pan')])
         for j,(on,*names) in enumerate(groups):
             x1=[200,777,1347][j];x2=[452,1022,1598][j]
             for a,(n,x,y) in enumerate(zip(names,[x1,x2,x1,x2],[337,337,582,582])):
@@ -202,6 +202,11 @@ for i,(tab,im) in enumerate(zip(tabs,art)):
             b(on,[45,641,1211][j],727,530,92,on.upper())
         if i==2:
             add(readout('Echo Timing',153,225,100,36,22),readout('Reverse Timing',716,225,120,36,22))
+        else:
+            # Native text plate covers only the baked DEPTH label. Keep all
+            # approved artwork, knob positions, and other text unchanged.
+            box=bounds(910,185,220,48);_,_,ww,hh=map(int,box.split())
+            add(plate([label('WAVE SHAPE',local(0,0,ww,hh),colour='ff151210',height=22)],box,'ffe5d8d4'))
     elif i==4:
         add(readout('BPM Display',113,125,179,31,23),*vu_pair(1425,1650,89),film('hpf-motion.png','HPF Graph',237,510,256,108,65),film('lpf-motion.png','LPF Graph',674,510,256,108,65))
         for n,x,y,d in [('HPF',150,322,125),('HPF Res',341,322,125),('LPF',584,318,125),('LPF Res',776,318,125),('Pitch Drop',1108,325,140),('Tube Gain',1465,310,112),('Bit',1648,310,112),('Tube Tone',1473,512,112),('Tube Pan',1646,512,112)]:k(n,x,y,d,bi=n=='Tube Pan')

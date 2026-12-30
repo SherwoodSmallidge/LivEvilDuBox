@@ -236,7 +236,7 @@
           "overlay": "menu"
         },
         {
-          "param": "Trem Depth",
+          "param": "Wave Shape",
           "widget": "knob"
         },
         {

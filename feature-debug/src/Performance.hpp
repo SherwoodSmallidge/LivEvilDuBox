@@ -15,7 +15,7 @@ enum class Control : unsigned {
     ScratchBegin,ScratchRate,ScratchEnd,
     Echo,Verb,Trem,Phaser,ReverseEcho,Tube,Chorus,Random,Set1,Set2,UnlatchAll,
     EchoTime,EchoTone,EchoMix,EchoFeedback,VerbTone,VerbDecay,VerbMix,VerbPan,
-    TremTime,TremDepth,TremMix,TremPan,PhaseTime,PhaseRes,PhaseMix,PhasePan,
+    TremTime,TremWaveShape,TremMix,TremPan,PhaseTime,PhaseRes,PhaseMix,PhasePan,
     ReverseTime,ReverseTone,ReverseMix,ReverseFeedback,TubeGain,TubeBit,TubeTone,TubePan,
     ChorusTime,ChorusRes,ChorusMix,ChorusPan,HPF,HPFRes,LPF,LPFRes,Pitch,Pre,
     ScratchLink,LooperLink,FxLink,
@@ -80,7 +80,7 @@ private:
         case Control::EchoTone:f.echoTone=v;break;case Control::EchoMix:f.echoMix=v;break;case Control::EchoFeedback:f.echoFeedback=v;break;
         case Control::VerbTone:f.verbTone=v;break;case Control::VerbDecay:f.verbDecay=v;break;case Control::VerbMix:f.verbMix=v;break;case Control::VerbPan:f.verbPan=pan(v);break;
         case Control::TremTime:f.rateBeats=float(tremoloBeats(choice(v,16)));break;
-        case Control::TremDepth:f.depth=v;break;case Control::TremMix:f.mix=v;break;case Control::TremPan:f.tremPan=pan(v);break;
+        case Control::TremWaveShape:f.shape=v;f.depth=1;break;case Control::TremMix:f.mix=v;break;case Control::TremPan:f.tremPan=pan(v);break;
         case Control::PhaseTime:f.phaseDivision=choice(v,16);break;case Control::PhaseRes:f.phaseRes=v;break;case Control::PhaseMix:f.phaseMix=v;break;case Control::PhasePan:f.phasePan=pan(v);break;
         case Control::ReverseTime:f.reverseDivision=choice(v,4);break;case Control::ReverseTone:f.reverseTone=v;break;case Control::ReverseMix:f.reverseMix=v;break;case Control::ReverseFeedback:f.reverseFeedback=v;break;
         case Control::TubeGain:f.gain=v;break;case Control::TubeBit:f.bit=v;break;case Control::TubeTone:f.tone=v;break;case Control::TubePan:f.pan=pan(v);break;
@@ -94,7 +94,6 @@ private:
             1,1,1,.5f,13.f/16,.5f,.5f,.5f,.5f,1,.35f,.35f,
             0,0,.5f,.5f,.25f,.3f,.5f,.5f,0,0,1,0,1,0}};
         recall(initial);
-        parameters_.shape=1;
     }
     void updateScratch(){
         double rate=wheel_!=0?wheel_:8.*(vinylForward_-vinylBackward_);

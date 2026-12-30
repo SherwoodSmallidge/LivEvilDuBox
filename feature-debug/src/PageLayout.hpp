@@ -15,7 +15,7 @@ inline constexpr PageFunction pageFunctions[] = {
     {3,Control::ReverseEcho,"Reverse Echo"},{3,Control::ReverseTime,"Reverse Timing"},{3,Control::ReverseTone,"Reverse Tone"},{3,Control::ReverseMix,"Reverse Mix"},{3,Control::ReverseFeedback,"Reverse Feedback"},
     {3,Control::Verb,"Verb"},{3,Control::VerbTone,"Verb Tone"},{3,Control::VerbDecay,"Verb Decay"},{3,Control::VerbMix,"Verb Mix"},{3,Control::VerbPan,"Verb Pan"},
     {4,Control::Phaser,"Phaser"},{4,Control::PhaseTime,"Phase Timing"},{4,Control::PhaseRes,"Phase Res"},{4,Control::PhaseMix,"Phase Mix"},{4,Control::PhasePan,"Phase Pan"},
-    {4,Control::Trem,"Tremolo"},{4,Control::TremTime,"Trem Rate"},{4,Control::TremDepth,"Trem Depth"},{4,Control::TremMix,"Trem Mix"},{4,Control::TremPan,"Trem Pan"},
+    {4,Control::Trem,"Tremolo"},{4,Control::TremTime,"Trem Rate"},{4,Control::TremWaveShape,"Wave Shape"},{4,Control::TremMix,"Trem Mix"},{4,Control::TremPan,"Trem Pan"},
     {4,Control::Chorus,"Chorus/Flange"},{4,Control::ChorusTime,"Chorus Time"},{4,Control::ChorusRes,"Chorus Res"},{4,Control::ChorusMix,"Chorus Mix"},{4,Control::ChorusPan,"Chorus Pan"},
     {5,Control::HPFEnable,"HPF On"},{5,Control::HPF,"HPF"},{5,Control::HPFRes,"HPF Res"},{5,Control::LPFEnable,"LPF On"},{5,Control::LPF,"LPF"},{5,Control::LPFRes,"LPF Res"},
     {5,Control::PitchEnable,"Pitch On"},{5,Control::Pitch,"Pitch Drop"},{5,Control::Pitch2,"-2 st"},{5,Control::Pitch5,"-5 st"},{5,Control::Pitch7,"-7 st"},
