@@ -33,3 +33,5 @@ jobs:
           feature-debug/build/sdk_midi_test "$PWD/feature-debug/build/native.so"
           g++ -std=c++17 -O2 -Wall -Wextra -Werror -Isdk/framework feature-debug/tests/sdk_state_test.cpp -ldl -o feature-debug/build/sdk_state_test
           feature-debug/build/sdk_state_test "$PWD/feature-debug/build/native.so"
+      - name: Generic simulator synchronous state contract and post-render regression
+        run: bash feature-debug/scripts/test_generic_state.sh "$PWD/sdk" "$PWD/feature-debug/build/native.so"
