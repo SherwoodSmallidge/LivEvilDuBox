@@ -29,6 +29,21 @@ jobs:
           unzip -q "${archives[0]}" -d source
           test -d source/LivEvilDuBox
 
+      - name: Inventory extracted source
+        shell: bash
+        run: |
+          echo "Source file inventory:"
+          find source/LivEvilDuBox -type f | sort
+          echo "C/C++ source and headers:"
+          find source/LivEvilDuBox -type f \\( -name '*.cpp' -o -name '*.cc' -o -name '*.c' -o -name '*.h' -o -name '*.hpp' \\) | sort
+
+      - name: Upload extracted source for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: LivEvilDuBox-extracted-source
+          path: source/LivEvilDuBox/
+          if-no-files-found: error
+
       - name: Download official MPC SDK
         run: git clone --depth 1 https://github.com/inmusic-software/mpc-plugin-builder-sdk.git sdk
 
