@@ -71,6 +71,7 @@ public:
 private:
     Snapshot values_{};
     Presets presets_{};
+    std::uint32_t presetRevision_=0;
     void setParam(Control id,float v){
         values_[unsigned(id)-paramFirst]=v;
         auto& f=parameters_;
@@ -102,7 +103,7 @@ private:
     }
     void tickSnapshots(){
         for(unsigned i=0;i<2;++i){auto& b=buttons_[i];if(b.pressed&&!b.saved&&clock_-b.start>=std::uint64_t(sr_*3)){
-            presets_.values[i]=values_;presets_.valid[i]=true;b.saved=true;
+            presets_.values[i]=values_;presets_.valid[i]=true;b.saved=true;++presetRevision_;
         }}
     }
     void snapshot(unsigned i,bool press){
@@ -130,7 +131,8 @@ public:
     const FxControls& parameters() const{return parameters_;}
     const Snapshot& snapshotValues() const{return values_;}
     Presets presets()const{return presets_;}
-    void loadPresets(const Presets& p){presets_=p;for(auto& s:presets_.values)for(auto& v:s)v=u01(v);}
+    std::uint32_t presetRevision()const{return presetRevision_;}
+    void loadPresets(const Presets& p){presets_=p;for(auto& s:presets_.values)for(auto& v:s)v=u01(v);++presetRevision_;}
     void recall(const Snapshot& s){for(unsigned i=0;i<paramCount;++i)setParam(Control(paramFirst+i),u01(s[i]));}
     void linkedRandom(bool v){groupRandom_=v;}
     int randomSelection()const{return selected_;} // 0..6 normal FX, 7 HPF, 8 LPF

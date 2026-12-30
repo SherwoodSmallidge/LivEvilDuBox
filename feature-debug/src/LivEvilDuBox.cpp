@@ -5,6 +5,7 @@
 #include "PageLayout.hpp"
 #include "LinkBus.hpp"
 #include "BeatLamp.hpp"
+#include "SnapshotState.hpp"
 #include <atomic>
 
 class LivEvilDuBox final : public mpc::Plugin {
@@ -19,6 +20,25 @@ class LivEvilDuBox final : public mpc::Plugin {
         MapScroll,MapLearnTarget,LinkCount,HostTempoState,ReelPosition,TapePosition,VuL,VuR,InputLedL,InputLedR,RecordLedL,RecordLedR,OutputLedL,OutputLedR,HpfGraph,LpfGraph,LoopPosition,
         TableBase,TableEnd=TableBase+7*9,WaveBase=TableEnd,TempoFollowParam=WaveBase+60,BpmLamp,Count };
     livevil::Performance performance_;
+    livevil::SnapshotState stagedSnapshots_,liveSnapshots_;
+    std::atomic<std::uint32_t> appliedSnapshotGeneration_{0};
+    std::uint32_t publishedSnapshotRevision_=0;
+    void publishSnapshots(){
+        auto revision=performance_.presetRevision();
+        if(revision!=publishedSnapshotRevision_){
+            liveSnapshots_.write(livevil::SnapshotState::pack(performance_.presets()));
+            publishedSnapshotRevision_=revision;
+        }
+    }
+    void restoreSnapshots(){
+        if(stagedSnapshots_.generation()==appliedSnapshotGeneration_.load())return;
+        livevil::SnapshotState::Words w{};std::uint32_t generation=0;
+        if(!stagedSnapshots_.tryRead(w,generation))return;
+        livevil::Performance::Presets p{};
+        if(!livevil::SnapshotState::unpack(w,p))return;
+        performance_.loadPresets(p);publishSnapshots();
+        appliedSnapshotGeneration_.store(generation);
+    }
     std::array<float,Count> last_{};
     std::array<bool,Count> blocked_{};
     bool armed_=false;
@@ -287,12 +307,14 @@ class LivEvilDuBox final : public mpc::Plugin {
     static mpc::PluginInfo makeInfo(){
         mpc::PluginInfo i;
         i.name="LivEvil DuBox";i.vendor="KingDubby FXs";
-        i.uniqueId=MPC_FOURCC('L','v','D','b');i.version=304;
+        i.uniqueId=MPC_FOURCC('L','v','D','b');i.version=305;
         i.isInstrument=false;i.numInputs=2;i.numOutputs=2;i.wantsMidi=true;
         return i;
     }
-    void moment(const char* id,const char* name){
-        auto p=mpc::boolParam(id,name,false);p.automatable=false;addParam(p);
+    void moment(const char* id,const char* name,bool hostControl=true){
+        // Host MIDI Learn/automation may only expose automatable VST params.
+        // Performance buttons are legitimate targets; editor commands are not.
+        auto p=mpc::boolParam(id,name,false);p.automatable=hostControl;addParam(p);
     }
 public:
     LivEvilDuBox():mpc::Plugin(makeInfo()){
@@ -362,7 +384,7 @@ public:
         config(mpc::intParam("map_number","Note / CC",0,127,0));
         config(mpc::intParam("map_min","MIN",0,127,0));config(mpc::intParam("map_max","MAX",0,127,127));
         config(mpc::boolParam("map_reverse","Reverse MIDI",false));config(mpc::boolParam("map_enabled","Mapped",false));
-        config(mpc::boolParam("map_learn","MIDI Learn",false));moment("map_cut","CUT");moment("map_clear","Clear Map");moment("map_save","Save Map");moment("map_load","Load Map");
+        config(mpc::boolParam("map_learn","MIDI Learn",false));moment("map_cut","CUT",false);moment("map_clear","Clear Map",false);moment("map_save","Save Map",false);moment("map_load","Load Map",false);
         config(mpc::boolParam("midi_in","MIDI In",false));
         addParam(mpc::boolParam("hpf_enable","HPF On",true));addParam(mpc::boolParam("lpf_enable","LPF On",true));moment("pitch_enable","Pitch On");
         config(mpc::floatParam("loop_bars","Loop Bars",0,256,0,"bars",1));
@@ -389,8 +411,8 @@ public:
             add(mpc::intParam((prefix+"min").c_str(),(title+"Min").c_str(),0,127,0));
             add(mpc::intParam((prefix+"max").c_str(),(title+"Max").c_str(),0,127,127));
             add(mpc::boolParam((prefix+"reverse").c_str(),(title+"Rev").c_str(),false));
-            moment((prefix+"cut").c_str(),(title+"Cut").c_str());
-            moment((prefix+"pick").c_str(),(title+"Pick").c_str());
+            moment((prefix+"cut").c_str(),(title+"Cut").c_str(),false);
+            moment((prefix+"pick").c_str(),(title+"Pick").c_str(),false);
         }
         for(unsigned i=0;i<60;++i){
             std::string id="wave_"+std::to_string(i+1),name="Wave "+std::to_string(i+1);
@@ -409,24 +431,42 @@ public:
         return false;
     }
     void saveExtraState(std::vector<uint8_t>& out) override {
-        out={'L','V','M',1,uint8_t(savedValid_.load())};
-        for(unsigned bank=0;bank<2;++bank)for(unsigned i=0;i<nc;++i){
-            auto v=(bank?saved_[i]:published_[i]).load();for(unsigned j=0;j<4;++j)out.push_back(uint8_t(v>>(j*8)));
-        }
+        out={'L','V','M',2,uint8_t(savedValid_.load())};
+        auto put=[&](std::uint32_t v){for(unsigned j=0;j<4;++j)out.push_back(uint8_t(v>>(j*8)));};
+        for(unsigned bank=0;bank<2;++bank)for(unsigned i=0;i<nc;++i)put((bank?saved_[i]:published_[i]).load());
+        std::uint32_t generation=0;
+        auto w=stagedSnapshots_.read(generation);
+        if(generation==appliedSnapshotGeneration_.load())w=liveSnapshots_.read(generation);
+        for(auto v:w)put(v);
     }
     void loadExtraState(const uint8_t* data,size_t size) override {
-        if(!data||(size!=5+8*nc&&size!=5+8*(nc-1))||data[0]!='L'||data[1]!='V'||data[2]!='M'||data[3]!=1)return;
-        size_t pos=5;unsigned oldCount=unsigned((size-5)/8);for(unsigned bank=0;bank<2;++bank)for(unsigned i=0;i<nc;++i){
-            std::uint32_t v=livevil::packBinding({});if(i<oldCount){v=0;for(unsigned j=0;j<4;++j)v|=std::uint32_t(data[pos++])<<(j*8);}
-            (bank?saved_[i]:published_[i]).store(livevil::packBinding(livevil::unpackBinding(v)));
+        if(!data||size<5||data[0]!='L'||data[1]!='V'||data[2]!='M')return;
+        constexpr size_t snapshotBytes=4*livevil::SnapshotState::wordCount;
+        const bool old=data[3]==1&&(size==5+8*nc||size==5+8*(nc-1));
+        const bool current=data[3]==2&&size==5+8*nc+snapshotBytes;
+        if(!old&&!current)return;
+        unsigned oldCount=old?unsigned((size-5)/8):nc;
+        size_t pos=5;
+        auto getWord=[&](){std::uint32_t v=0;for(unsigned j=0;j<4;++j)v|=std::uint32_t(data[pos++])<<(j*8);return v;};
+        // Validate the whole extra chunk before modifying either bank.
+        std::array<std::array<std::uint32_t,nc>,2> maps{};
+        for(unsigned bank=0;bank<2;++bank)for(unsigned i=0;i<nc;++i){
+            auto v=i<oldCount?getWord():livevil::packBinding({});
+            maps[bank][i]=livevil::packBinding(livevil::unpackBinding(v));
         }
-        savedValid_.store(data[4]!=0);reload_.store(true);
+        livevil::SnapshotState::Words w{};
+        if(current)for(auto& v:w)v=getWord();
+        livevil::Performance::Presets p{};
+        if(!livevil::SnapshotState::unpack(w,p))return;
+        for(unsigned bank=0;bank<2;++bank)for(unsigned i=0;i<nc;++i)(bank?saved_[i]:published_[i]).store(maps[bank][i]);
+        savedValid_.store(data[4]!=0);
+        stagedSnapshots_.write(livevil::SnapshotState::pack(p));reload_.store(true);
     }
     void prepare(double sr,int) override {
         performance_.prepare(sr,30);armed_=false;beatLamp_.reset();midi_.resetGates();suppressedLearnRelease_=C::Count;
     }
     void reset() override {
-        performance_.resetTransient();midi_.resetGates();beatLamp_.reset();suppressedLearnRelease_=C::Count;
+        performance_.resetTransient();restoreSnapshots();midi_.resetGates();beatLamp_.reset();suppressedLearnRelease_=C::Count;
         armed_=false;tablePage_=-1;tableScroll_=-1;restoreTableScroll_=true;
         // Never replay a physical press, editor command, or scratch movement
         // from a project chunk. Persistent knobs and switches are untouched.
@@ -516,6 +556,7 @@ public:
             run(cursor,offset-cursor);cursor=offset;receive(ctx.midi[i]);
         }
         run(cursor,ctx.numFrames-cursor);
+        publishSnapshots();
         set(BpmDisplay,float(performance_.bpm()));
         beatLamp_.advance(performance_.bpm(),ctx.sampleRate,ctx.numFrames,
             performance_.followsTempo()&&ctx.transport.playing&&ctx.transport.ppqValid,ctx.transport.ppqPos);
@@ -529,6 +570,11 @@ public:
         if(ctx.transport.tempoValid&&performance_.followsTempo()){set(Tempo,float(performance_.bpm()));last_[Tempo]=(get(Tempo)-20)/380;}
         if(midiSeen_)midiLight_=int(ctx.sampleRate*.2);else midiLight_=std::max(0,midiLight_-ctx.numFrames);
         set(MidiIn,midiLight_>0?1:0);
+        // The PRE switch is also in the snapshot, although not a MIDI knob.
+        // Mirror recalls into the host parameter so the next project save
+        // keeps the actual routing rather than the pre-recall switch value.
+        float pre=performance_.controlValue(C::Pre);
+        if(last_[Pre]!=pre){setNormalised(Pre,pre);last_[Pre]=pre;}
         // Snapshot recalls and pitch buttons update the portable engine; keep
         // absolute CC pickup aligned with each actual control target.
         for(unsigned i=0;i<nc;++i)if(livevil::knob(C(i))&&!livevil::scratchControl(C(i))){

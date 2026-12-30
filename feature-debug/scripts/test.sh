@@ -12,3 +12,5 @@ if [[ "${SANITIZE:-0}" == 1 ]]; then flags+=(-O1 -g -fsanitize=address,undefined
 ./build/midi_revision_test
 "${CXX:-g++}" "${flags[@]}" tests/midi_debug_test.cpp -o build/midi_debug_test
 ./build/midi_debug_test
+"${CXX:-g++}" "${flags[@]}" -pthread tests/snapshot_state_test.cpp -o build/snapshot_state_test
+./build/snapshot_state_test
