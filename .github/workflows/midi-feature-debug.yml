@@ -1,0 +1,33 @@
+name: LivEvilDuBox MIDI feature debug
+on:
+  push:
+    branches: [midi-debug-0.3.3]
+    paths: ['feature-debug/**', '.github/workflows/midi-feature-debug.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: feature-debug
+    steps:
+      - uses: actions/checkout@v4
+      - name: Looper, performance and MIDI regression tests
+        run: bash scripts/test.sh
+      - name: Address and undefined behavior sanitizers
+        run: SANITIZE=1 ASAN_OPTIONS=detect_leaks=0 bash scripts/test.sh
+  vst-midi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get MPC SDK
+        run: git clone --depth 1 https://github.com/inmusic-software/mpc-plugin-builder-sdk.git sdk
+      - name: Compile and test the real VST-facing MIDI adapter
+        run: |
+          mkdir -p feature-debug/build
+          git -C sdk rev-parse HEAD
+          g++ -std=c++17 -O2 -shared -fPIC -fvisibility=hidden -Isdk/framework feature-debug/src/LivEvilDuBox.cpp -o feature-debug/build/native.so -pthread
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror -Isdk/framework feature-debug/tests/sdk_midi_test.cpp -ldl -o feature-debug/build/sdk_midi_test
+          feature-debug/build/sdk_midi_test "$PWD/feature-debug/build/native.so"

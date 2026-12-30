@@ -1,0 +1,15 @@
+{
+  "name": "LivEvil DuBox",
+  "manufacturer": "KingDubby FXs",
+  "version": "0.3.3",
+  "format": "vst2",
+  "kind": "effect",
+  "uid": "LvDb",
+  "category": "Effect",
+  "numInputs": 2,
+  "numOutputs": 2,
+  "file32": "VST/livevil-dubox-arm32.so",
+  "file64": "VST/livevil-dubox-arm64.so",
+  "description": "Seven-page vintage beta, MIDI learn regression fixes, stationary scratch and beat lamp.",
+  "author": "Sherwood Smallidge"
+}

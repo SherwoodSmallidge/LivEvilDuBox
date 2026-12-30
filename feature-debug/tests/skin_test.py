@@ -1,0 +1,36 @@
+"""Check actual generated TUI (not just ui.json) and all MIDI row handles."""
+import json, pathlib, sys
+build=pathlib.Path(sys.argv[1])
+skin=build/'KingDubby FXs - VST - LivEvil DuBox'/'Plugin Skins'
+params=json.loads((build/'params.json').read_text())['params']
+idx={p['name']:p['index'] for p in params}
+data=json.loads((skin/'TUI.json').read_text())['pageData']
+defs={x['key']:x['value'] for x in data['componentDefinitions']['localComponentDefinitions']}
+def walk(comp):
+    for item in comp['componentsData']:
+        c=item['componentData']
+        handles=[x['value'] for x in item['handle remapping']['map']]
+        yield c,handles,item['bounds']
+        if c['type'] in defs:yield from walk(defs[c['type']])
+tabs=data['tabs']
+assert len(tabs)==7
+for tab in tabs:
+    entries=list(walk(tab['componentDefinition']))
+    lamp=[x for x in entries if x[0]['name']=='BPM pulse']
+    assert len(lamp)==1 and lamp[0][1]==[f"Parameter {idx['BPM Lamp']}"]
+    assert lamp[0][0]['data']['image']=='bpm-lamp.png'
+    assert lamp[0][2]['acceptsHWFocus']=='No'
+    assert any(c['name']=='BPM Display' and f"Parameter {idx['BPM Display']}" in h for c,h,b in entries)
+    print('PASS: BPM display and noninteractive amber lamp on',tab['tabName'])
+loop=list(walk(tabs[0]['componentDefinition']))
+assert any(c['name']=='Scratch platter touch' and f"Parameter {idx['Scratch Wheel']}" in h for c,h,b in loop)
+assert not any(c.get('data',{}).get('image')=='vinyl-motion.png' for c,h,b in loop)
+midi=list(walk(tabs[-1]['componentDefinition']))
+for row in range(1,8):
+    for name in ('CH','Type','Num','Min','Max','Rev','Cut','Pick'):
+        target=f"Parameter {idx[f'Row {row} {name}']}"
+        assert any(target in h for c,h,b in midi),(row,name)
+    for c,h,b in midi:
+        if c['name'] in (f'Row {row} Cut touch',f'Row {row} Rev touch',f'Row {row} Pick touch'):
+            assert min(map(int,b['bounds'].split()[2:]))>=48
+print('PASS: stationary scratch wheel and live handle; seven MIDI rows, all binding fields and touch target sizes')

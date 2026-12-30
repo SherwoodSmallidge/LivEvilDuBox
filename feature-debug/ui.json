@@ -1,0 +1,468 @@
+{
+  "kit": "amber",
+  "pages": [
+    {
+      "name": "Looper",
+      "controls": [
+        {
+          "param": "Input",
+          "widget": "knob"
+        },
+        {
+          "param": "Input Mute",
+          "widget": "switch"
+        },
+        {
+          "param": "Output",
+          "widget": "knob"
+        },
+        {
+          "param": "Output Mute",
+          "widget": "switch"
+        },
+        {
+          "param": "REC",
+          "widget": "switch"
+        },
+        {
+          "param": "PLAY",
+          "widget": "switch"
+        },
+        {
+          "param": "OVERDUB",
+          "widget": "switch"
+        },
+        {
+          "param": "Stop/Clear",
+          "widget": "switch"
+        },
+        {
+          "param": "Reverse",
+          "widget": "switch"
+        },
+        {
+          "param": "2x Length",
+          "widget": "switch"
+        },
+        {
+          "param": "Undo",
+          "widget": "switch"
+        },
+        {
+          "param": "Redo",
+          "widget": "switch"
+        },
+        {
+          "param": "Clear Loop",
+          "widget": "switch"
+        },
+        {
+          "param": "Vinyl Scratch Fwd",
+          "widget": "knob"
+        },
+        {
+          "param": "Vinyl Scratch Back",
+          "widget": "knob"
+        },
+        {
+          "param": "Scratch Wheel",
+          "widget": "knob"
+        }
+      ]
+    },
+    {
+      "name": "Bobbitt",
+      "controls": [
+        {
+          "param": "AUTO / FREE",
+          "widget": "switch"
+        },
+        {
+          "param": "Sync to MPC",
+          "widget": "switch"
+        },
+        {
+          "param": "Pitch Lock",
+          "widget": "switch"
+        },
+        {
+          "param": "Scratch Link",
+          "widget": "switch"
+        },
+        {
+          "param": "Looper Link",
+          "widget": "switch"
+        },
+        {
+          "param": "FX Link",
+          "widget": "switch"
+        },
+        {
+          "param": "Quarter 1",
+          "widget": "switch"
+        },
+        {
+          "param": "Quarter 2",
+          "widget": "switch"
+        },
+        {
+          "param": "Quarter 3",
+          "widget": "switch"
+        },
+        {
+          "param": "Quarter 4",
+          "widget": "switch"
+        },
+        {
+          "param": "Keep 1st",
+          "widget": "switch"
+        },
+        {
+          "param": "Keep 2nd",
+          "widget": "switch"
+        },
+        {
+          "param": "Half Time",
+          "widget": "switch"
+        },
+        {
+          "param": "Normal",
+          "widget": "switch"
+        },
+        {
+          "param": "Double Time",
+          "widget": "switch"
+        }
+      ]
+    },
+    {
+      "name": "Time FX",
+      "controls": [
+        {
+          "param": "Echo",
+          "widget": "switch"
+        },
+        {
+          "param": "Echo Timing",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Echo Tone",
+          "widget": "knob"
+        },
+        {
+          "param": "Echo Mix",
+          "widget": "knob"
+        },
+        {
+          "param": "Echo Feedback",
+          "widget": "knob"
+        },
+        {
+          "param": "Reverse Echo",
+          "widget": "switch"
+        },
+        {
+          "param": "Reverse Timing",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Reverse Tone",
+          "widget": "knob"
+        },
+        {
+          "param": "Reverse Mix",
+          "widget": "knob"
+        },
+        {
+          "param": "Reverse Feedback",
+          "widget": "knob"
+        },
+        {
+          "param": "Verb",
+          "widget": "switch"
+        },
+        {
+          "param": "Verb Tone",
+          "widget": "knob"
+        },
+        {
+          "param": "Verb Decay",
+          "widget": "knob"
+        },
+        {
+          "param": "Verb Mix",
+          "widget": "knob"
+        },
+        {
+          "param": "Verb Pan",
+          "widget": "knob"
+        }
+      ]
+    },
+    {
+      "name": "Mod FX",
+      "controls": [
+        {
+          "param": "Phaser",
+          "widget": "switch"
+        },
+        {
+          "param": "Phase Timing",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Phase Res",
+          "widget": "knob"
+        },
+        {
+          "param": "Phase Mix",
+          "widget": "knob"
+        },
+        {
+          "param": "Phase Pan",
+          "widget": "knob"
+        },
+        {
+          "param": "Tremolo",
+          "widget": "switch"
+        },
+        {
+          "param": "Trem Rate",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Trem Depth",
+          "widget": "knob"
+        },
+        {
+          "param": "Trem Mix",
+          "widget": "knob"
+        },
+        {
+          "param": "Trem Pan",
+          "widget": "knob"
+        },
+        {
+          "param": "Chorus/Flange",
+          "widget": "switch"
+        },
+        {
+          "param": "Chorus Time",
+          "widget": "knob"
+        },
+        {
+          "param": "Chorus Res",
+          "widget": "knob"
+        },
+        {
+          "param": "Chorus Mix",
+          "widget": "knob"
+        },
+        {
+          "param": "Chorus Pan",
+          "widget": "knob"
+        }
+      ]
+    },
+    {
+      "name": "Tone",
+      "controls": [
+        {
+          "param": "HPF",
+          "widget": "knob"
+        },
+        {
+          "param": "HPF Res",
+          "widget": "knob"
+        },
+        {
+          "param": "LPF",
+          "widget": "knob"
+        },
+        {
+          "param": "LPF Res",
+          "widget": "knob"
+        },
+        {
+          "param": "Pitch Drop",
+          "widget": "knob"
+        },
+        {
+          "param": "-2 st",
+          "widget": "switch"
+        },
+        {
+          "param": "-5 st",
+          "widget": "switch"
+        },
+        {
+          "param": "-7 st",
+          "widget": "switch"
+        },
+        {
+          "param": "Tube/Bit",
+          "widget": "switch"
+        },
+        {
+          "param": "Tube Gain",
+          "widget": "knob"
+        },
+        {
+          "param": "Bit",
+          "widget": "knob"
+        },
+        {
+          "param": "Tube Tone",
+          "widget": "knob"
+        },
+        {
+          "param": "Tube Pan",
+          "widget": "knob"
+        },
+        {
+          "param": "RND",
+          "widget": "switch"
+        },
+        {
+          "param": "SET 1",
+          "widget": "switch"
+        },
+        {
+          "param": "SET 2",
+          "widget": "switch"
+        }
+      ]
+    },
+    {
+      "name": "Master",
+      "controls": [
+        {
+          "param": "Input",
+          "widget": "knob"
+        },
+        {
+          "param": "Record",
+          "widget": "knob"
+        },
+        {
+          "param": "Loop Vol",
+          "widget": "knob"
+        },
+        {
+          "param": "Loop Pan",
+          "widget": "knob"
+        },
+        {
+          "param": "Output",
+          "widget": "knob"
+        },
+        {
+          "param": "Input Mute",
+          "widget": "switch"
+        },
+        {
+          "param": "Rec Mute",
+          "widget": "switch"
+        },
+        {
+          "param": "Loop Mute",
+          "widget": "switch"
+        },
+        {
+          "param": "Output Mute",
+          "widget": "switch"
+        },
+        {
+          "param": "Tempo",
+          "widget": "knob"
+        },
+        {
+          "param": "Monitor",
+          "widget": "switch"
+        },
+        {
+          "param": "Auto Pan",
+          "widget": "switch"
+        },
+        {
+          "param": "FX Pre",
+          "widget": "switch"
+        },
+        {
+          "param": "MIDI Learn",
+          "widget": "switch"
+        }
+      ]
+    },
+    {
+      "name": "MIDI",
+      "controls": [
+        {
+          "param": "Map Page",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Function",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "MIDI Channel",
+          "widget": "knob"
+        },
+        {
+          "param": "MIDI Type",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Note / CC",
+          "widget": "knob"
+        },
+        {
+          "param": "MIN",
+          "widget": "knob"
+        },
+        {
+          "param": "MAX",
+          "widget": "knob"
+        },
+        {
+          "param": "Reverse MIDI",
+          "widget": "switch"
+        },
+        {
+          "param": "Mapped",
+          "widget": "switch"
+        },
+        {
+          "param": "MIDI Learn",
+          "widget": "switch"
+        },
+        {
+          "param": "CUT",
+          "widget": "switch"
+        },
+        {
+          "param": "Clear Map",
+          "widget": "switch"
+        },
+        {
+          "param": "Save Map",
+          "widget": "switch"
+        },
+        {
+          "param": "Load Map",
+          "widget": "switch"
+        }
+      ]
+    }
+  ],
+  "qlinkGroups": "rows"
+}
