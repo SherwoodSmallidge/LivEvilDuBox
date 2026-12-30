@@ -56,3 +56,17 @@ for name in ('Phase Timing','Trem Rate','Chorus Time'):
 assert len({b['bounds'] for c,h,b in notes})==3
 print('PASS: quarter-note labels on Phaser, Tremolo and Chorus/Flange timing knobs; original live parameter handles unchanged')
 print('PASS: Wave Shape replaces Depth on Mod FX, live knob and native label, no reserved control')
+
+timefx=list(walk(tabs[2]['componentDefinition']))
+timing_notes=[(c,h,b) for c,h,b in timefx if c['name']=='Quarter note timing symbol']
+assert len(timing_notes)==2 and all(c['data']['image']=='quarter-note.png' and b['acceptsHWFocus']=='No' for c,h,b in timing_notes)
+for (c,h,b),cx in zip(timing_notes,(200,777)):
+    x,y,w,height=map(int,b['bounds'].split())
+    assert (x,y,w,height)==(round((cx-70)*1280/1792),round(185*628/878),round(140*1280/1792),round(34*628/878))
+    assert y+height<=round(225*628/878)
+for name in ('Echo Timing','Reverse Timing'):
+    target=f"Parameter {idx[name]}"
+    assert any(c['name']==name and c['type']=='Knob' and target in h for c,h,b in timefx)
+    assert any(c['name']==name and c['type']=='Label' and target in h for c,h,b in timefx)
+assert any(c['name']=='Verb Decay' and c['type']=='Knob' and f"Parameter {idx['Verb Decay']}" in h for c,h,b in timefx)
+print('PASS: Time FX quarter-note labels, live Echo and Reverse Echo timing knobs/readouts, unchanged reverb decay')

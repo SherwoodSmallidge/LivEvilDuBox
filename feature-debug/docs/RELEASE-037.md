@@ -33,3 +33,17 @@ hardware check.
   (vu-glow-0.3.7 branch).
 - Address/undefined-behavior sanitizers: portable suite and new visual
   check at all four sample rates passed (leak detection disabled).
+
+### Artwork-label revision
+All three Mod FX time/rate controls now have a quarter-note pictogram, with
+the original Phaser Timing, Trem Rate and Chorus Time handles unchanged.
+The note is a label and does not restrict the rate to quarter notes. This
+skin-only change reuses the validated 0.3.7 ARM binaries. Full-art validator
+and every skin check passed. GitHub source commit:
+6b5f3e752c6bfedce22ff31baea00983bcd25e3a.
+
+### Time FX matching quarter-note labels
+Echo and Reverse Echo now use quarter-note pictograms above the existing
+timing readouts. Both original timing knobs, readouts and MIDI handles are
+unchanged. Reverb DECAY is unchanged. All seven actual skin tabs and the
+SDK validator passed; the previously tested ARM binaries are unchanged.

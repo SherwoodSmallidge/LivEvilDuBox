@@ -206,6 +206,10 @@ for i,(tab,im) in enumerate(zip(tabs,art)):
             b(on,[45,641,1211][j],727,530,92,on.upper())
         if i==2:
             add(readout('Echo Timing',153,225,100,36,22),readout('Reverse Timing',716,225,120,36,22))
+            # These two labels sit above the separate timing readouts: use
+            # a shorter plate so neither readout nor the knob is covered.
+            for cx in (200,777):
+                add(entry('Quarter note timing symbol','Image',g.obj(('version',2),('imageType','FilmStrip'),('colour','0'),('image','quarter-note.png'),('numFrames',1),('handleName','Data')),bounds(cx-70,185,140,34),'Output'))
         else:
             # Native text plate covers only the baked DEPTH label. Keep all
             # approved artwork, knob positions, and other text unchanged.
