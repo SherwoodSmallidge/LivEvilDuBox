@@ -1,0 +1,31 @@
+LivEvilDuBox 0.3.7 | MPC Live hardware beta
+Back up projects and use a blank project on a spare card. Unzip first. Copy
+the VST2 Plugins folder to the top level of the drive, or merge only the
+KingDubby FXs - VST - LivEvil DuBox folder into an existing VST2 Plugins
+folder (do not nest the folders). Restart or rescan the MPC with external
+plugin support enabled. If the MPC hangs, remove the test card and recover
+without the plugin. Avoid live-performance use until the hardware checks
+below pass.
+
+1. Insert LivEvilDuBox as an effect; verify the seven pages and BPM lamp. Both VU faces should
+   smoothly grow brighter once per beat, even with silent input. Check every
+   page while changing host BPM, with the transport running and stopped.
+   The independent L/R needles should still follow the audio.
+2. At low volume record and play a short loop, then stop/clear. Test
+   scratch forward/backward, FX hold and double-tap latch, tempo/pitch sync.
+   On Mod FX turn the sine–square symbol knob left for sine, right for square; use MIX
+   to set the modulation amount. Try MIDI Learn on WAVE SHAPE.
+3. Set an FX knob and hold SET 1 for 3 seconds; choose different FX
+   settings and hold SET 2 for 3 seconds. Tap each to check recall.
+4. Save the MPC project, close/reopen and confirm both SET slots recall.
+   Captured loop audio is not saved. Held actions must release on reload.
+5. Host MIDI Learn fallback: enable Global/Control/Track input in MPC
+   MIDI/Sync, use the MPC's own MIDI Learn to choose insert-effect parameters,
+   assign a knob and momentary button, and save/reopen to verify.
+6. Test direct Open MPC MIDI routing separately: on the plugin MIDI page,
+   arm Learn and move a controller. Check MIDI In, channel, CC/note, range,
+   inversion, and release. If no MIDI In indication appears, the raw events
+   may not be routed to the effect by the host; use host MIDI Learn instead.
+7. Test CPU and audio stability with one instance before adding up to six.
+See RELEASE-037.md for scope and limitations. No physical MPC hardware was
+available to certify performance or raw MIDI routing.

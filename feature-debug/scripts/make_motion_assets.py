@@ -138,3 +138,13 @@ def waveform_label(fr,i,n):
     d.line((65,17,86,17),fill=ink,width=4)
     d.line([(98,29),(98,5),(121,5),(121,29),(145,29),(145,5)],fill=ink,width=4,joint="curve")
 strip("trem-wave-symbols.png",157,34,1,waveform_label)
+
+# A printed quarter note: filled oval head and stem, no flag.
+def quarter_note(fr,i,n):
+    d=ImageDraw.Draw(fr)
+    d.rectangle((0,0,fr.width,fr.height),fill="#e5d8d4")
+    ink="#151210"
+    cx=fr.width//2
+    d.ellipse((cx-10,19,cx+4,29),fill=ink)
+    d.rectangle((cx+1,3,cx+4,25),fill=ink)
+strip("quarter-note.png",100,34,1,quarter_note)

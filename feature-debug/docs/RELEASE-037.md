@@ -18,3 +18,18 @@ parameter count. The skin test checks layered, noninteractive meter faces
 and needles on each of the seven actual generated TUI tabs. The physical MPC
 Live 1 UI animation frame rate and physical MIDI routing still require a
 hardware check.
+
+## Verification
+- Portable core and MIDI regression tests: pass.
+- All 20 native VST regression runs (five tests, four sample rates): pass.
+- Corrected synchronous SDK simulator: 12/12 cases, 20 assertions each.
+- Stock SDK simulator retains the known post-render live-readout comparison
+  mismatch; this is not reported as a stock-simulator pass.
+- Six-instance loop separation and unload: pass.
+- All seven actual TUI skin tabs: pass.
+- ARM32 and ARM64 SDK builds and validator: zero errors; one existing MPC
+  Sample knob-label warning (not the target MPC Live).
+- Source commit: 023fb715dd34402395695eb5a9b3c81cb91e9e33
+  (vu-glow-0.3.7 branch).
+- Address/undefined-behavior sanitizers: portable suite and new visual
+  check at all four sample rates passed (leak detection disabled).

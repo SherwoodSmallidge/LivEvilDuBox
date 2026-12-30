@@ -49,4 +49,10 @@ assert idx['Wave Shape']==24 and 'Trem Depth' not in idx
 assert any(c['name']=='Wave Shape' and c['type']=='Knob' and f"Parameter {idx['Wave Shape']}" in h for c,h,b in mod)
 assert any(c['name']=='Sine – square symbols' and c['type']=='Image' and c['data']['image']=='trem-wave-symbols.png' for c,h,b in mod)
 assert not any(c['name']=='Reserved' for c,h,b in mod)
+notes=[(c,h,b) for c,h,b in mod if c['name']=='Quarter note timing symbol']
+assert len(notes)==3 and all(c['data']['image']=='quarter-note.png' and b['acceptsHWFocus']=='No' for c,h,b in notes)
+for name in ('Phase Timing','Trem Rate','Chorus Time'):
+    assert any(c['name']==name and c['type']=='Knob' and f"Parameter {idx[name]}" in h for c,h,b in mod)
+assert len({b['bounds'] for c,h,b in notes})==3
+print('PASS: quarter-note labels on Phaser, Tremolo and Chorus/Flange timing knobs; original live parameter handles unchanged')
 print('PASS: Wave Shape replaces Depth on Mod FX, live knob and native label, no reserved control')

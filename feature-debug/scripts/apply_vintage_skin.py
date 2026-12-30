@@ -211,6 +211,9 @@ for i,(tab,im) in enumerate(zip(tabs,art)):
             # approved artwork, knob positions, and other text unchanged.
             box=bounds(910,185,220,48);_,_,ww,hh=map(int,box.split())
             add(entry('Sine – square symbols','Image',g.obj(('version',2),('imageType','FilmStrip'),('colour','0'),('image','trem-wave-symbols.png'),('numFrames',1),('handleName','Data')),box,'Output'))
+            # Replace the printed timing labels only, not their real handles.
+            for cx in (200,777,1347):
+                add(entry('Quarter note timing symbol','Image',g.obj(('version',2),('imageType','FilmStrip'),('colour','0'),('image','quarter-note.png'),('numFrames',1),('handleName','Data')),bounds(cx-70,185,140,48),'Output'))
     elif i==4:
         add(readout('BPM Display',113,125,179,31,23),*vu_pair(1425,1650,89),film('hpf-motion.png','HPF Graph',237,510,256,108,65),film('lpf-motion.png','LPF Graph',674,510,256,108,65))
         for n,x,y,d in [('HPF',150,322,125),('HPF Res',341,322,125),('LPF',584,318,125),('LPF Res',776,318,125),('Pitch Drop',1108,325,140),('Tube Gain',1465,310,112),('Bit',1648,310,112),('Tube Tone',1473,512,112),('Tube Pan',1646,512,112)]:k(n,x,y,d,bi=n=='Tube Pan')
