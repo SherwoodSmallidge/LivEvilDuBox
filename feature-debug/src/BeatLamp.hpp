@@ -15,5 +15,12 @@ public:
         phase_-=std::floor(phase_);
     }
     bool lit()const{return phase_<.20;}
+    // One smooth rise and fall per quarter note; brightest on the beat.
+    // Quantized to 17 UI frames, only one derived parameter changes per frame.
+    static constexpr int glowFrames=17;
+    float glow()const{
+        double envelope=.5+.5*std::cos(6.283185307179586*phase_);
+        return float(std::lround(envelope*(glowFrames-1)))/float(glowFrames-1);
+    }
 };
 }

@@ -21,7 +21,17 @@ for tab in tabs:
     assert lamp[0][0]['data']['image']=='bpm-lamp.png'
     assert lamp[0][2]['acceptsHWFocus']=='No'
     assert any(c['name']=='BPM Display' and f"Parameter {idx['BPM Display']}" in h for c,h,b in entries)
-    print('PASS: BPM display and noninteractive amber lamp on',tab['tabName'])
+    # The two meter faces share one tempo parameter, while each transparent
+    # needle uses an independent audio channel. Check layering and bounds.
+    faces=[(i,c,h,b) for i,(c,h,b) in enumerate(entries) if c.get('data',{}).get('image')=='vu-backlight.png']
+    needles=[(i,c,h,b) for i,(c,h,b) in enumerate(entries) if c.get('data',{}).get('image')=='vu-needle.png']
+    assert len(faces)==len(needles)==2
+    for face,needle,name in zip(faces,needles,('VU L','VU R')):
+        fi,fc,fh,fb=face;ni,nc,nh,nb=needle
+        assert fi<ni and fb==nb and fb['acceptsHWFocus']=='No'
+        assert fh==[f"Parameter {idx['VU Backlight']}"] and nh==[f"Parameter {idx[name]}"]
+        assert fc['data']['numFrames']==17 and nc['data']['numFrames']==34
+    print('PASS: BPM display, amber lamp, independent needles and dual pulsing VU faces on',tab['tabName'])
 loop=list(walk(tabs[0]['componentDefinition']))
 assert any(c['name']=='Scratch platter touch' and f"Parameter {idx['Scratch Wheel']}" in h for c,h,b in loop)
 assert not any(c.get('data',{}).get('image')=='vinyl-motion.png' for c,h,b in loop)
@@ -37,6 +47,6 @@ print('PASS: stationary scratch wheel and live handle; seven MIDI rows, all bind
 mod=list(walk(tabs[3]['componentDefinition']))
 assert idx['Wave Shape']==24 and 'Trem Depth' not in idx
 assert any(c['name']=='Wave Shape' and c['type']=='Knob' and f"Parameter {idx['Wave Shape']}" in h for c,h,b in mod)
-assert any(c['name']=='WAVE SHAPE' and c['type']=='Label' for c,h,b in mod)
+assert any(c['name']=='Sine – square symbols' and c['type']=='Image' and c['data']['image']=='trem-wave-symbols.png' for c,h,b in mod)
 assert not any(c['name']=='Reserved' for c,h,b in mod)
 print('PASS: Wave Shape replaces Depth on Mod FX, live knob and native label, no reserved control')

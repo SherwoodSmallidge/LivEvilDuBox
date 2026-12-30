@@ -44,11 +44,14 @@ int main(){
     BeatLamp lamp;
     for(double bpm:{60.,120.,240.}){
         int period=int(48000*60/bpm);
-        lamp.reset();assert(lamp.lit());
+        lamp.reset();assert(lamp.lit()&&lamp.glow()==1);
+        lamp.advance(bpm,48000,period/4);assert(lamp.glow()==.5f);
+        lamp.advance(bpm,48000,period/4);assert(lamp.glow()==0);
+        lamp.reset();
         lamp.advance(bpm,48000,period/2);assert(!lamp.lit());
-        lamp.advance(bpm,48000,period/2);assert(lamp.lit());
-        lamp.advance(bpm,48000,0,true,3.5);assert(!lamp.lit());
-        lamp.advance(bpm,48000,0,true,4.01);assert(lamp.lit());
+        lamp.advance(bpm,48000,period/2);assert(lamp.lit()&&lamp.glow()==1);
+        lamp.advance(bpm,48000,0,true,3.5);assert(!lamp.lit()&&lamp.glow()==0);
+        lamp.advance(bpm,48000,0,true,4.01);assert(lamp.lit()&&lamp.glow()==1);
         lamp.advance(bpm,48000,0,true,-.5);assert(!lamp.lit());
     }
     std::cout<<"PASS: exhaustive 16-channel/128-note inversion, exact route, learn-release isolation, relative CC gates, equal CC limits, reset, six mapping pages and beat lamp at 60/120/240 BPM\n";

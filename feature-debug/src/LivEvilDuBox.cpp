@@ -17,7 +17,7 @@ class LivEvilDuBox final : public mpc::Plugin {
         ChorusOn,ChorusTime,ChorusRes,ChorusMix,ChorusPan,HPF,HPFRes,LPF,LPFRes,Clear,Rnd,Set1,Set2,Unlatch,
         Rec,Play,Overdub,Half,Normal,Twice,VinylFwd,VinylBack,Wheel,AutoMode,Sync,PitchLock,ScratchLink,LooperLink,FxLink,Pitch,Pitch2,Pitch5,Pitch7,Tempo,BpmDisplay,
         MapPage,MapFunction,MapChannel,MapType,MapNumber,MapMin,MapMax,MapReverse,MapEnabled,MapLearn,MapCut,MapClear,MapSave,MapLoad,MidiIn,HPFEnable,LPFEnable,PitchEnable,LoopBars,LoopSeconds,LoopStatus,PeakL,PeakR,
-        MapScroll,MapLearnTarget,LinkCount,HostTempoState,ReelPosition,TapePosition,VuL,VuR,InputLedL,InputLedR,RecordLedL,RecordLedR,OutputLedL,OutputLedR,HpfGraph,LpfGraph,LoopPosition,
+        MapScroll,MapLearnTarget,LinkCount,HostTempoState,VuBacklight,TapePosition,VuL,VuR,InputLedL,InputLedR,RecordLedL,RecordLedR,OutputLedL,OutputLedR,HpfGraph,LpfGraph,LoopPosition,
         TableBase,TableEnd=TableBase+7*9,WaveBase=TableEnd,TempoFollowParam=WaveBase+60,BpmLamp,Count };
     livevil::Performance performance_;
     livevil::SnapshotState stagedSnapshots_,liveSnapshots_;
@@ -195,7 +195,7 @@ class LivEvilDuBox final : public mpc::Plugin {
         auto peakDb=[](float v){return 20*std::log10(std::max(.001f,v));};
         auto vu=[&](float v){return std::clamp((peakDb(v)+42.f)/33.f,0.f,1.f);};
         auto led=[&](float v){return std::clamp((peakDb(v)+48.f)/48.f,0.f,1.f);};
-        setChanged(ReelPosition,float(status.reelAngle));setChanged(TapePosition,float(1.-status.reelAngle));
+        setChanged(VuBacklight,beatLamp_.glow());setChanged(TapePosition,float(1.-status.reelAngle));
         setChanged(VuL,vu(status.outputPeak.l));setChanged(VuR,vu(status.outputPeak.r));
         setChanged(InputLedL,led(status.inputPeak.l));setChanged(InputLedR,led(status.inputPeak.r));
         setChanged(RecordLedL,led(status.recordPeak.l));setChanged(RecordLedR,led(status.recordPeak.r));
@@ -307,7 +307,7 @@ class LivEvilDuBox final : public mpc::Plugin {
     static mpc::PluginInfo makeInfo(){
         mpc::PluginInfo i;
         i.name="LivEvil DuBox";i.vendor="KingDubby FXs";
-        i.uniqueId=MPC_FOURCC('L','v','D','b');i.version=306;
+        i.uniqueId=MPC_FOURCC('L','v','D','b');i.version=307;
         i.isInstrument=false;i.numInputs=2;i.numOutputs=2;i.wantsMidi=true;
         return i;
     }
@@ -399,7 +399,8 @@ public:
         config(mpc::choiceParam("map_target","Learn Target",rowNames,1));
         config(mpc::intParam("link_count","Linked Instances",0,6,0));
         config(mpc::choiceParam("tempo_source","Tempo Source",{"LOCAL","MPC HOST"},0));
-        for(auto p:std::array<std::pair<const char*,const char*>,10>{{{"reel_angle","Vinyl Angle"},{"tape_angle","Tape Angle"},{"vu_l","VU L"},{"vu_r","VU R"},{"led_in_l","Input LED L"},{"led_in_r","Input LED R"},{"led_rec_l","Record LED L"},{"led_rec_r","Record LED R"},{"led_out_l","Output LED L"},{"led_out_r","Output LED R"}}})
+        // Reuse only the unused stationary-vinyl display slot, retaining its ID and ordinal.
+        for(auto p:std::array<std::pair<const char*,const char*>,10>{{{"reel_angle","VU Backlight"},{"tape_angle","Tape Angle"},{"vu_l","VU L"},{"vu_r","VU R"},{"led_in_l","Input LED L"},{"led_in_r","Input LED R"},{"led_rec_l","Record LED L"},{"led_rec_r","Record LED R"},{"led_out_l","Output LED L"},{"led_out_r","Output LED R"}}})
             config(mpc::floatParam(p.first,p.second,0,1,0));
         config(mpc::intParam("hpf_graph","HPF Graph",0,64,64));config(mpc::intParam("lpf_graph","LPF Graph",0,64,64));
         config(mpc::floatParam("loop_position","Loop Position",0,1,0));

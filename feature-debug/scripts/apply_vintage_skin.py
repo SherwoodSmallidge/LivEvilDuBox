@@ -134,8 +134,12 @@ def film_px(name,param,x,y,w,h,frames):
     return entry(param,'Image',g.obj(('version',2),('imageType','FilmStrip'),('colour','0'),
         ('image',name),('numFrames',frames),('handleName','Data')),local(x,y,w,h),param)
 def vu_pair(lx,rx,y):
-    return [film('vu-motion.png','VU L',lx,y,164,82,34),
-            film('vu-motion.png','VU R',rx,y,164,82,34)]
+    # Opaque face animates with tempo; transparent needle layer stays
+    # independently driven by the audio peak, drawn above the face.
+    return [film('vu-backlight.png','VU Backlight',lx,y,164,82,17),
+            film('vu-needle.png','VU L',lx,y,164,82,34),
+            film('vu-backlight.png','VU Backlight',rx,y,164,82,17),
+            film('vu-needle.png','VU R',rx,y,164,82,34)]
 def cell(name,x,y,w,h,menu=True,pick=None,cut=False,toggle=False):
     box=bounds(x,y,w,h);_,_,ww,hh=map(int,box.split())
     children=[label('✕' if cut else '',local(0,0,ww,hh),None if cut else name,
@@ -206,7 +210,7 @@ for i,(tab,im) in enumerate(zip(tabs,art)):
             # Native text plate covers only the baked DEPTH label. Keep all
             # approved artwork, knob positions, and other text unchanged.
             box=bounds(910,185,220,48);_,_,ww,hh=map(int,box.split())
-            add(plate([label('WAVE SHAPE',local(0,0,ww,hh),colour='ff151210',height=22)],box,'ffe5d8d4'))
+            add(entry('Sine – square symbols','Image',g.obj(('version',2),('imageType','FilmStrip'),('colour','0'),('image','trem-wave-symbols.png'),('numFrames',1),('handleName','Data')),box,'Output'))
     elif i==4:
         add(readout('BPM Display',113,125,179,31,23),*vu_pair(1425,1650,89),film('hpf-motion.png','HPF Graph',237,510,256,108,65),film('lpf-motion.png','LPF Graph',674,510,256,108,65))
         for n,x,y,d in [('HPF',150,322,125),('HPF Res',341,322,125),('LPF',584,318,125),('LPF Res',776,318,125),('Pitch Drop',1108,325,140),('Tube Gain',1465,310,112),('Bit',1648,310,112),('Tube Tone',1473,512,112),('Tube Pan',1646,512,112)]:k(n,x,y,d,bi=n=='Tube Pan')
@@ -254,4 +258,4 @@ for i,n in enumerate(['Map Page','Map Scroll','Function','MIDI Channel','MIDI Ty
     qm[f'Q-Link {i}']=indices[n]
 qm['Q-Link 16']=-1
 qpath.write_text(json.dumps(q,indent=2)+'\n')
-print('Vintage TUI: 7 editable MIDI rows, stationary scratch platter, live VU/filter/waveform, BPM lamp on all pages')
+print('Vintage TUI: 7 editable MIDI rows, stationary scratch platter, live VU/filter/waveform, BPM lamp and tempo-synced VU backlight on all pages')

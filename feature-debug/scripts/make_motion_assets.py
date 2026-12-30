@@ -50,13 +50,15 @@ strip("vinyl-motion.png",286,286,24,lambda f,i,n:disc(f,i,n,False))
 strip("tape-motion.png",286,286,24,lambda f,i,n:disc(f,i,n,True))
 # Transparent two-frame artwork for an invisible SDK knob over the rotating vinyl.
 Image.new("RGBA",(286,572),(0,0,0,0)).save(out/"vinyl-touch.png",optimize=True)
-def vu(fr,i,n):
+def vu_face(fr,i,n):
     d=ImageDraw.Draw(fr);w,h=fr.size
     d.rounded_rectangle((0,0,w-1,h-1),radius=9,fill="#4a433c",outline="#e3d6bf",width=2)
     d.rounded_rectangle((5,5,w-6,h-6),radius=6,fill="#d9a14d",outline="#20150c",width=2)
     for y in range(8,h-8):
-        shade=int(225+18*math.sin(math.pi*(y-8)/(h-16)))
-        d.line((9,y,w-10,y),fill=(shade,170+(y%12),74,255))
+        # A warm incandescent-style amber glow, not a flashing overlay.
+        glow=i/(n-1)
+        shade=int(172+64*glow+14*math.sin(math.pi*(y-8)/(h-16)))
+        d.line((9,y,w-10,y),fill=(min(255,shade),int(115+63*glow)+(y%9),int(36+48*glow),255))
     cx,cy=w/2,h-10;radius=h-18
     # Scale -30 to +3 relative to -12 dBFS reference, analog-style peak meter.
     def point(v,r):
@@ -67,9 +69,15 @@ def vu(fr,i,n):
         d.line((*p,*q),fill="#b12016" if db>=0 else "#302114",width=2)
         x,y=point(v,radius+7);d.text((x,y),str(db),font=font(9),anchor="mm",fill="#381b0a")
     d.text((w/2,h*.45),"VU",font=font(13),anchor="mm",fill="#784e24")
-    x,y=point(i/(n-1),radius-1);d.line((cx,cy,x,y),fill="#16110e",width=3)
+strip("vu-backlight.png",164,82,17,vu_face)
+def vu_needle(fr,i,n):
+    d=ImageDraw.Draw(fr);w,h=fr.size
+    cx,cy=w/2,h-10;radius=h-18
+    a=math.radians(-142+104*i/(n-1))
+    x,y=cx+(radius-1)*math.cos(a),cy+(radius-1)*math.sin(a)
+    d.line((cx,cy,x,y),fill="#16110e",width=3)
     d.ellipse((cx-5,cy-5,cx+5,cy+5),fill="#32221b",outline="#f0d499",width=1)
-strip("vu-motion.png",164,82,34,vu)
+strip("vu-needle.png",164,82,34,vu_needle)
 def led(fr,i,n):
     d=ImageDraw.Draw(fr);w,h=fr.size
     d.rounded_rectangle((0,0,w-1,h-1),radius=3,fill="#14110e",outline="#b1a597",width=1)
@@ -119,3 +127,14 @@ def bpm_lamp(fr,i,n):
     d.ellipse((3,3,12,12),fill="#ffc04a" if i else "#2a1b0a")
     if i:d.ellipse((5,4,8,7),fill="#fff4b2")
 strip("bpm-lamp.png",16,16,2,bpm_lamp)
+
+# Original printed sine — square pictograms, sized for the former DEPTH plate.
+def waveform_label(fr,i,n):
+    d=ImageDraw.Draw(fr)
+    d.rectangle((0,0,fr.width,fr.height),fill="#e5d8d4")
+    ink="#151210"
+    pts=[(5+x,17-12*math.sin(2*math.pi*x/48)) for x in range(49)]
+    d.line(pts,fill=ink,width=4,joint="curve")
+    d.line((65,17,86,17),fill=ink,width=4)
+    d.line([(98,29),(98,5),(121,5),(121,29),(145,29),(145,5)],fill=ink,width=4,joint="curve")
+strip("trem-wave-symbols.png",157,34,1,waveform_label)
