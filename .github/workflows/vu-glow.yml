@@ -55,11 +55,29 @@ jobs:
           done
 
   mpc-build:
+    name: MPC cross-build and TUI fixture validation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: git clone --depth 1 https://github.com/inmusic-software/mpc-plugin-builder-sdk.git sdk
-      - run: |
+      - name: Prepare CI-only backgrounds and generate real motion assets
+        run: |
+          python3 -m pip install Pillow
+          python3 feature-debug/scripts/make_motion_assets.py
+          python3 - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          root=Path("feature-debug/artwork/seven-pages")
+          root.mkdir(parents=True, exist_ok=True)
+          names=["01-Looper.png","02-Bobbitt.png","03-Time-FXs.png","04-Mod-FXs.png","05-Tone-and-Pitch.png","06-Master.png","07-MIDI.png"]
+          for name in names:
+              p=root/name
+              if not p.exists():
+                  Image.new("RGB",(1792,878),(20,17,13)).save(p)
+          print("CI-only backgrounds; never package or deploy these. Full approved backgrounds are in the separately validated release ZIP.")
+          PY
+      - name: Compile and validate wiring (not a distributable skin)
+        run: |
           python3 sdk/tools/build.py "$PWD/feature-debug"
           python3 feature-debug/scripts/apply_vintage_skin.py "$PWD/sdk" "$PWD/feature-debug/build"
           python3 feature-debug/tests/skin_test.py "$PWD/feature-debug/build"
