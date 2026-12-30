@@ -1,0 +1,4 @@
+PASS: all 29 packaged plugin files match validated build, ZIP integrity OK
+VST2 Plugins/KingDubby FXs - VST - LivEvil DuBox/VST/livevil-dubox-arm32.so 41009e963fdf8240f1f032cce33373b8561de66dc3433d4e6e64ce5b2a64e72d
+VST2 Plugins/KingDubby FXs - VST - LivEvil DuBox/VST/livevil-dubox-arm64.so f1fad4088c218684aed92c43183b702499926ea8f8b9eccde940645fbe6d40d8
+PASS: 17 source/test files match, ZIP integrity OK

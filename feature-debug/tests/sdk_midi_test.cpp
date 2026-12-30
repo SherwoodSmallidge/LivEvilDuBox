@@ -2,6 +2,7 @@
 #include "../src/PageLayout.hpp"
 #include <dlfcn.h>
 #include <cassert>
+#include <cstdlib>
 #include <cmath>
 #include <cstring>
 #include <iostream>
@@ -14,12 +15,12 @@ static VstIntPtr host(AEffect*,VstInt32 op,VstInt32,VstIntPtr,void*,float){
     return 0;
 }
 int main(int argc,char** argv){
-    assert(argc==2);auto lib=dlopen(argv[1],RTLD_NOW);assert(lib);
+    assert(argc==2||argc==3);auto lib=dlopen(argv[1],RTLD_NOW);assert(lib);
     auto entry=(AEffect*(*)(audioMasterCallback))dlsym(lib,"VSTPluginMain");assert(entry);
-    tm.sampleRate=8000;tm.tempo=137;tm.timeSigNumerator=4;tm.timeSigDenominator=4;
+    tm.sampleRate=argc==3?std::atoi(argv[2]):8000;assert(tm.sampleRate>=8000&&tm.sampleRate<=192000);tm.tempo=137;tm.timeSigNumerator=4;tm.timeSigDenominator=4;
     tm.flags=kVstTempoValid|kVstTimeSigValid;
     AEffect* p=entry(host);assert(p&&p->numParams>=114);
-    p->dispatcher(p,effOpen,0,0,nullptr,0);p->dispatcher(p,effSetSampleRate,0,0,nullptr,8000);
+    p->dispatcher(p,effOpen,0,0,nullptr,0);p->dispatcher(p,effSetSampleRate,0,0,nullptr,float(tm.sampleRate));
     p->dispatcher(p,effSetBlockSize,0,128,nullptr,0);p->dispatcher(p,effMainsChanged,0,1,nullptr,0);
     auto set=[&](int k,float v){p->setParameter(p,k,v);};
     auto val=[&](int k){return p->getParameter(p,k);};

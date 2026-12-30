@@ -1,0 +1,10 @@
+Six loopers; FX bypass trial 1: 0.130 s; 1.491% single-thread real-time budget
+Six loopers; FX bypass trial 2: 0.129 s; 1.481% single-thread real-time budget
+Six loopers; Echo trial 1: 0.152 s; 1.745% single-thread real-time budget
+Six loopers; Echo trial 2: 0.153 s; 1.757% single-thread real-time budget
+Six loopers; Echo+Tremolo+Tube/Bit trial 1: 0.298 s; 3.419% single-thread real-time budget
+Six loopers; Echo+Tremolo+Tube/Bit trial 2: 0.297 s; 3.410% single-thread real-time budget
+Six loopers; all implemented FX trial 1: 0.627 s; 7.201% single-thread real-time budget
+Six loopers; all implemented FX trial 2: 0.653 s; 7.498% single-thread real-time budget
+Six loopers; all implemented FX + scratch trial 1: 0.676 s; 7.763% single-thread real-time budget
+Six loopers; all implemented FX + scratch trial 2: 0.695 s; 7.986% single-thread real-time budget

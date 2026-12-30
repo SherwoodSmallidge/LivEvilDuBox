@@ -1,0 +1,13 @@
+Stock SDK seed 1 exit 1: Result: FAIL  (18 passed, 1 warnings, 6 failures)
+Result: PASS  (20 passed, 0 warnings, 0 failures)
+Stock SDK seed 2 exit 1: Result: FAIL  (18 passed, 1 warnings, 6 failures)
+Result: PASS  (20 passed, 0 warnings, 0 failures)
+Stock SDK seed 3 exit 1: Result: FAIL  (18 passed, 1 warnings, 6 failures)
+Result: PASS  (20 passed, 0 warnings, 0 failures)
+Stock SDK seed 42 exit 1: Result: FAIL  (18 passed, 1 warnings, 6 failures)
+Result: PASS  (20 passed, 0 warnings, 0 failures)
+Stock SDK seed 1234 exit 1: Result: FAIL  (18 passed, 1 warnings, 6 failures)
+Result: PASS  (20 passed, 0 warnings, 0 failures)
+Stock SDK seed 2026 exit 1: Result: FAIL  (18 passed, 1 warnings, 6 failures)
+Result: PASS  (20 passed, 0 warnings, 0 failures)
+PASS VST2 restoration: same/fresh instance settings, selected page/function, scrolled seven-row map, active and saved banks, reversed ranged CC delivery, neutral held controls and no saved audio

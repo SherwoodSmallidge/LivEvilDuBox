@@ -4,6 +4,7 @@
 #include <dlfcn.h>
 #include <algorithm>
 #include <cassert>
+#include <cstdlib>
 #include <cmath>
 #include <iostream>
 #include <vector>
@@ -20,7 +21,7 @@ struct Instance {
     float l[128]{},r[128]{},ol[128]{},orr[128]{};
     explicit Instance(Entry entry):p(entry(host)){
         assert(p&&p->numParams==256);
-        call(effOpen);call(effSetSampleRate,0,0,nullptr,8000);
+        call(effOpen);call(effSetSampleRate,0,0,nullptr,float(tm.sampleRate));
         call(effSetBlockSize,0,128);call(effMainsChanged,0,1);run();
     }
     ~Instance(){call(effMainsChanged);call(effClose);}
@@ -41,18 +42,19 @@ struct Instance {
     void load(std::vector<unsigned char>& b){assert(call(effSetChunk,0,b.size(),b.data())==1);run();}
 };
 int main(int argc,char** argv){
-    assert(argc==2);auto lib=dlopen(argv[1],RTLD_NOW);assert(lib);
+    assert(argc==2||argc==3);auto lib=dlopen(argv[1],RTLD_NOW);assert(lib);
     auto entry=(Entry)dlsym(lib,"VSTPluginMain");assert(entry);
-    tm.sampleRate=8000;tm.tempo=137;tm.timeSigNumerator=4;tm.timeSigDenominator=4;tm.flags=kVstTempoValid|kVstTimeSigValid;
+    tm.sampleRate=argc==3?std::atoi(argv[2]):8000;assert(tm.sampleRate>=8000&&tm.sampleRate<=192000);tm.tempo=137;tm.timeSigNumerator=4;tm.timeSigDenominator=4;tm.flags=kVstTempoValid|kVstTimeSigValid;
     std::vector<unsigned char> chunk;
     // All ordinary continuous settings and mode switches (no live readouts).
-    const int persistent[]={0,1,2,3,6,7,15,21,23,24,25,26,28,29,30,31,33,34,35,36,37,39,40,42,43,44,45,47,48,49,50,52,53,54,55,57,58,59,60,61,62,63,64,79,81,82,83,84,85,89,105,106,254};
+    const int persistent[]={0,1,2,3,6,7,15,21,23,24,25,26,28,29,30,31,33,34,35,36,37,39,40,42,43,44,45,47,48,49,50,52,53,54,55,57,58,59,60,61,62,63,64,79,81,82,83,84,85,89,106,107,254};
     std::vector<std::pair<int,float>> expected;
     {
         Instance a(entry);
         a.set(254,0);a.set(89,.27f);
         a.set(0,.72f);a.set(1,.8f);a.set(2,.42f);a.set(35,.64f);a.set(63,.85f);
-        a.set(3,1);a.set(21,1);a.set(79,1);a.run();
+        a.set(3,1);a.set(21,1);a.set(79,1);a.set(106,0);a.set(107,0);a.run();
+        a.eq(106,0);a.eq(107,0); // filter enable switches are persistent
         a.select(34); // Time FX / Echo Mix, not the default selection
         a.set(114,3.f/13);a.run();
         // Host automation of a derived label must not replace the real row.
@@ -77,14 +79,14 @@ int main(int argc,char** argv){
         a.select(0);a.set(102,1);a.run();a.set(1,.2f);a.run();
         a.load(chunk);
         for(auto [k,v]:expected)a.eq(k,v);
-        for(int k:{4,16,76,77,100,101,102,103,104})a.eq(k,0);
+        for(int k:{4,16,76,77,100,101,102,103,104,105,108})a.eq(k,0);
         a.eq(78,.5f);
         assert(a.val(111)!=.2f); // no recording trigger
     }
     {
         Instance b(entry);b.load(chunk);
         for(auto [k,v]:expected)b.eq(k,v);
-        for(int k:{4,16,76,77,100,101,102,103,104,109,110,111})b.eq(k,0);
+        for(int k:{4,16,76,77,100,101,102,103,104,105,108,109,110,111})b.eq(k,0);
         b.eq(78,.5f);
         // Active bank still responds to its actual learned MIDI CC.
         // Reversed pickup: start at max effective raw (0), sweep through.
