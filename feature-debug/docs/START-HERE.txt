@@ -1,4 +1,4 @@
-LivEvilDuBox 0.3.7 | MPC Live hardware beta
+LivEvilDuBox 0.3.8 | MPC Live hardware beta
 Back up projects and use a blank project on a spare card. Unzip first. Copy
 the VST2 Plugins folder to the top level of the drive, or merge only the
 KingDubby FXs - VST - LivEvil DuBox folder into an existing VST2 Plugins
@@ -27,5 +27,9 @@ below pass.
    inversion, and release. If no MIDI In indication appears, the raw events
    may not be routed to the effect by the host; use host MIDI Learn instead.
 7. Test CPU and audio stability with one instance before adding up to six.
-See RELEASE-037.md for scope and limitations. No physical MPC hardware was
+See RELEASE-038.md for scope and limitations. No physical MPC hardware was
 available to certify performance or raw MIDI routing.
+
+STOP once stops. Two presses within 300 ms clear the current loop.
+UNDO restores the last cleared loop stopped; PLAY resumes it. REDO clears it
+again. A new recording or edit may overwrite the one-level recovery.

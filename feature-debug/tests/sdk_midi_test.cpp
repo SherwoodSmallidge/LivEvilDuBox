@@ -69,6 +69,23 @@ int main(int argc,char** argv){
     assert(diff(pos,fwd)>.12f);
     midi(0x80,40,0);pos=val(130);midi(0x90,41,127);float back=val(130);assert(diff(pos,back)<-.12f);
     midi(0x80,41,0);pos=val(130);run();assert(diff(pos,val(130))>0);
+    // Native momentary STOP button: release is not a second tap.
+    auto tapParam=[&](int k){set(k,1);run();set(k,0);run();};
+    auto originalLength=val(110);assert(originalLength>0);
+    tapParam(9);assert(val(111)==1&&val(110)==originalLength);
+    for(int i=0;i<int(tm.sampleRate*.31/128)+1;++i)run();
+    tapParam(9);assert(val(110)==originalLength);
+    tapParam(9);assert(val(111)==0&&val(110)==0);
+    tapParam(13);assert(val(111)==1&&val(110)==originalLength);
+    tapParam(71);assert(std::abs(val(111)-.5f)<1e-5);
+    // Learn STOP as a MIDI note and use both press/release pairs.
+    select(Control::Stop);set(100,1);run();midi(0x90,52,100);midi(0x80,52,0);
+    midi(0x90,52,127);midi(0x80,52,0);assert(val(111)==1&&val(110)==originalLength);
+    midi(0x90,52,127);midi(0x80,52,0);assert(val(111)==0&&val(110)==0);
+    tapParam(13);assert(val(110)==originalLength);
+    // Dedicated Clear button uses the same recoverable undo history.
+    tapParam(65);assert(val(110)==0);tapParam(13);assert(val(110)==originalLength);
+    std::cout<<"PASS: VST button and learned MIDI double STOP clear, recoverable undo, separate clear/undo\n";
     // Verify actual VST readout is phase-synced to host PPQ, not GUI time.
     assert(p->numParams==256);
     tm.flags=kVstTempoValid|kVstTimeSigValid|kVstPpqPosValid|kVstTransportPlaying;

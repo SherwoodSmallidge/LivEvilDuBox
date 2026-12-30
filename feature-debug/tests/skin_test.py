@@ -54,6 +54,16 @@ assert len(notes)==3 and all(c['data']['image']=='quarter-note.png' and b['accep
 for name in ('Phase Timing','Trem Rate','Chorus Time'):
     assert any(c['name']==name and c['type']=='Knob' and f"Parameter {idx[name]}" in h for c,h,b in mod)
 assert len({b['bounds'] for c,h,b in notes})==3
+for (c,h,b),cx,name in zip(notes,(200,777,1347),('Phase Timing','Trem Rate','Chorus Time')):
+    x,y,w,height=map(int,b['bounds'].split())
+    assert y+height<=round(225*628/878)
+    target=f"Parameter {idx[name]}"
+    # The upper readout is a top-level plate containing a bound Value label.
+    rect=f"{round((cx-70)*1280/1792)} {round(225*628/878)} {round(140*1280/1792)} {round(36*628/878)}"
+    plates=[c for c,h,b in mod if b['bounds']==rect and c['type'] in defs]
+    assert len(plates)==1
+    assert any(c['name']==name and c['type']=='Label' and target in h for c,h,b in walk(defs[plates[0]['type']]))
+print('PASS: live MOD FX timing readouts correctly bound above all three knobs')
 print('PASS: quarter-note labels on Phaser, Tremolo and Chorus/Flange timing knobs; original live parameter handles unchanged')
 print('PASS: Wave Shape replaces Depth on Mod FX, live knob and native label, no reserved control')
 

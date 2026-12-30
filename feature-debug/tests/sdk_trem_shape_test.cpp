@@ -45,6 +45,18 @@ int main(int argc,char** argv){
     assert(argc==2||argc==3);tm.sampleRate=argc==3?std::atoi(argv[2]):8000;tm.tempo=120;
     tm.timeSigNumerator=4;tm.timeSigDenominator=4;tm.flags=kVstTempoValid|kVstTimeSigValid;
     auto lib=dlopen(argv[1],RTLD_NOW);assert(lib);auto entry=(Entry)dlsym(lib,"VSTPluginMain");assert(entry);
+    // Chorus/Flange uses 0.05–3 Hz on each half of the same control.
+    // Its visible text is derived from precisely the existing DSP formula.
+    {
+        Instance a(entry);char display[64]{};
+        for(auto v:{0.f,.25f,.5f,.5001f,.75f,1.f}){
+            a.set(57,v);a.run();std::memset(display,0,sizeof(display));
+            a.call(effGetParamDisplay,57,0,display);
+            assert(std::strstr(display,"Hz")!=nullptr);
+            assert(std::abs(std::atof(display)-chorusRateHz(v))<=.0051);
+            a.eq(57,v);
+        }
+    }
     // Positive 1/6-cycle: cos is 0.5. Negative half of a square is exactly
     // silent, while sine and blend follow their continuous envelope.
     for(float shape:{0.f,.5f,1.f}){

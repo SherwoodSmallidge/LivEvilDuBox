@@ -213,6 +213,7 @@ public:
             down_[unsigned(Control::ScratchEnd)]=false;
         }
         if(mask&2){
+            engine_.cancelStopTap();
             apply({Control::Reverse,0});
             for(auto c:{Control::Pad25,Control::Pad50,Control::Pad75,Control::Pad100})apply({c,0});
             for(unsigned i=0;i<unsigned(Control::Count);++i)if(linkFor(Control(i))==Link::Looper&&!knob(Control(i)))down_[i]=false;

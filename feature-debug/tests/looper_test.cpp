@@ -33,6 +33,26 @@ int main(){
     l.reverse(true);l.play();x=run(l,{0,0,0});CHECK(eq(x[0],.2)&&eq(x[1],.9));l.reverse(false);
     l.speed(.5);l.play();x=run(l,{0,0,0});CHECK(eq(x[0],.2)&&eq(x[1],.25)&&eq(x[2],.3));l.speed(2);l.play();x=run(l,{0,0,0});CHECK(eq(x[0],.2)&&eq(x[1],.4));l.speed(1);
     l.stopTap();l.stopTap();CHECK(l.status().frames==0);l.undo();CHECK(l.status().frames==8);l.redo();CHECK(l.status().frames==0);
+    // A single STOP retains audio; only two presses within 300ms erase.
+    {
+        Looper a;a.prepare(8000,1,0);a.controls(c);record(a);
+        a.stopTap();CHECK(a.status().mode==Mode::Stopped&&a.status().frames==8);
+        zeros(a,2401);a.stopTap();CHECK(a.status().frames==8);
+        zeros(a,2400);a.stopTap();CHECK(a.status().frames==0);
+        a.clear();a.stopTap();a.stopTap(); // repeated empty clear preserves undo
+        a.undo();CHECK(a.status().frames==8&&a.status().mode==Mode::Stopped);
+        a.stopTap();CHECK(a.status().frames==8); // restored loop not erased by stale tap
+        a.play();CHECK(eq(run(a,{0})[0],.1));
+        a.stopTap();a.play();a.stopTap();CHECK(a.status().frames==8);
+        a.stop();a.stopTap();CHECK(a.status().frames==8); // direct stop/reset disarms
+        a.clear();a.undo();a.redo();CHECK(a.status().frames==0);a.undo();
+        a.play();CHECK(eq(run(a,{0})[0],.1));
+        // Restore synced beat length even if the BPM changed while empty.
+        a.clear();a.undo();a.syncToTempo();a.clear();a.tempo(60);a.undo();
+        a.play();zeros(a,100);CHECK(a.status().frames==8);
+        CHECK(a.status().position>0&&a.status().position<1); // preserved quarter-beat length
+    }
+    std::cout<<"PASS: timed STOP/clear, undo/redo audio, repeated empty clears, stale-gesture cancellation and synced loop recall\n";
     c.recordMute=true;c.monitor=true;l.controls(c);l.transport();CHECK(eq(run(l,{.4,.4,.4,.4})[0],.4));l.transport();c.monitor=false;l.controls(c);CHECK(eq(run(l,{0})[0],0));
     l.clear();l.transport();zeros(l,1000);CHECK(l.status().frames==l.capacity());CHECK(l.status().mode==Mode::Playing);l.doubleLength();CHECK(!l.status().busy);
     c.outputMute=true;c.monitor=true;l.controls(c);CHECK(eq(run(l,{1})[0],0));c.outputMute=false;l.controls(c);

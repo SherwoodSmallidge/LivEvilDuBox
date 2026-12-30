@@ -307,7 +307,7 @@ class LivEvilDuBox final : public mpc::Plugin {
     static mpc::PluginInfo makeInfo(){
         mpc::PluginInfo i;
         i.name="LivEvil DuBox";i.vendor="KingDubby FXs";
-        i.uniqueId=MPC_FOURCC('L','v','D','b');i.version=307;
+        i.uniqueId=MPC_FOURCC('L','v','D','b');i.version=308;
         i.isInstrument=false;i.numInputs=2;i.numOutputs=2;i.wantsMidi=true;
         return i;
     }
@@ -435,6 +435,9 @@ public:
             else if(plain>=.9999f)out="SQUARE";
             else {char text[16];std::snprintf(text,sizeof(text),"%d%%",int(std::lround(plain*100)));out=text;}
             return true;
+        }
+        if(index==ChorusTime){
+            char text[24];std::snprintf(text,sizeof(text),"%.2f Hz",livevil::chorusRateHz(std::clamp(plain,0.f,1.f)));out=text;return true;
         }
         if(index==BpmDisplay){char text[32];std::snprintf(text,sizeof(text),"%.1f BPM",double(plain));out=text;return true;}
         return false;

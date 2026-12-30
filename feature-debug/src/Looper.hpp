@@ -154,6 +154,11 @@ public:
         return lerp(x,panStereo(y,p),mix);
     }
 };
+// Exact existing chorus/flange speed mapping, shared with its UI readout.
+inline double chorusRateHz(float time){
+    const double t=time>.5f?(time-.5)*2:time*2;
+    return .05+2.95*t;
+}
 class Chorus {
     std::vector<Stereo> ring_;std::size_t write_=0,filled_=0;
     double sr_=44100,phase_=0;
@@ -162,7 +167,7 @@ public:
     Stereo process(Stereo x,float time,float res,float mix,float pan){
         if(ring_.empty())return x;
         const bool flange=time>.5f;
-        const double t=flange?(time-.5)*2:time*2, hz=.05+2.95*t;
+        const double hz=chorusRateHz(time);
         const double delay=sr_*(flange?.001+.003*(1+std::sin(6.28318530718*phase_))*.5:.010+.012*(1+std::sin(6.28318530718*phase_))*.5);
         const auto d=std::size_t(delay);const float frac=float(delay-d);
         auto tap=[&](std::size_t n){return filled_>=n?ring_[(write_+ring_.size()-n)%ring_.size()]:Stereo{};};
@@ -268,6 +273,8 @@ class Looper {
     std::array<Bank,2> b_;
     int current_=0, pad_=-1;
     bool undo_=false, redo_=false, reverse_=false, stopArmed_=false;
+    bool clearedHistory_=false, clearedTempoSynced_=false;
+    double clearedLoopBeats_=0;
     Mode mode_=Mode::Empty;
     Edit edit_=Edit::None;
     std::size_t copied_=0, target_=0, offset_=0;
@@ -296,7 +303,7 @@ class Looper {
     std::size_t start() const {return pad_<0?0:cur().len*std::size_t(pad_)/4;}
     std::size_t end() const {return pad_<0?cur().len:cur().len*std::size_t(pad_+1)/4;}
     void transition(){grainPhase_=0;fadeFrom_=lastLoop_;fade_=fadeLength_;}
-    void history(){undo_=true;redo_=false;}
+    void history(){undo_=true;redo_=false;clearedHistory_=false;}
     void cancelCopy(){if(edit_!=Edit::None){edit_=Edit::None;undo_=redo_=false;}}
     void finishRecord(){
         if(mode_==Mode::Recording){
@@ -305,13 +312,17 @@ class Looper {
     }
     void finishOverdub(){if(mode_==Mode::Overdub) mode_=Mode::Playing;}
     void restore(bool isRedo){
+        stopArmed_=false;
         if(edit_!=Edit::None || mode_==Mode::Recording || mode_==Mode::Overdub) return;
         if(isRedo?!redo_:!undo_) return;
         const bool wasPlaying=mode_==Mode::Playing;
         auto oldLen=cur().len;
         current_=1-current_;undo_=isRedo;redo_=!isRedo;
         if(oldLen)loopBeats_*=double(cur().len)/double(oldLen);
-        else if(cur().len)measureLoop();
+        else if(cur().len){
+            if(clearedHistory_){loopBeats_=clearedLoopBeats_;tempoSynced_=clearedTempoSynced_;anchorBeat_=beat_;}
+            else measureLoop();
+        }
         pad_=-1; pos_=0;
         mode_=cur().len?(wasPlaying?Mode::Playing:Mode::Stopped):Mode::Empty;
         transition();
@@ -323,7 +334,7 @@ class Looper {
         if((e==Edit::First||e==Edit::Second)&&n<2) return;
         if(e==Edit::Overdub&&(mode_!=Mode::Playing||speed_!=1||reverse_))return;
         target_=e==Edit::Double?n*2:e==Edit::First?n/2:e==Edit::Second?n-n/2:n;
-        offset_=e==Edit::Second?n/2:0;copied_=0;edit_=e;undo_=redo_=false;
+        offset_=e==Edit::Second?n/2:0;copied_=0;edit_=e;undo_=redo_=false;stopArmed_=clearedHistory_=false;
     }
     void copyStep(std::size_t budget){
         if(edit_==Edit::None)return;
@@ -408,7 +419,7 @@ public:
         auto cap=std::size_t(sr_*std::clamp(std::isfinite(seconds)?seconds:30.,.001,60.));
         for(auto& bank:b_){bank.audio.assign(cap,{});bank.len=0;}
         fadeLength_=unsigned(sr_*std::clamp(fadeMs,0.,20.)/1000);
-        current_=0;mode_=Mode::Empty;pad_=-1;undo_=redo_=reverse_=stopArmed_=false;edit_=Edit::None;
+        current_=0;mode_=Mode::Empty;pad_=-1;undo_=redo_=reverse_=stopArmed_=clearedHistory_=clearedTempoSynced_=false;clearedLoopBeats_=0;edit_=Edit::None;
         rack_.prepare(sr_);pitchLock_=true;tempoSynced_=false;grainPhase_=0;clock_=0;scratching_=autoSync_=hostValid_=false;scratchRate_=reelAngle_=beat_=anchorBeat_=loopBeats_=0;pos_=0;speed_=1;fade_=0;lastLoop_=fadeFrom_=inPeak_=outPeak_=recPeak_={};
     }
     std::size_t capacity() const {return cur().audio.size();}
@@ -453,7 +464,7 @@ public:
         scratchEnd();if(pad_>=0){pad_=-1;pos_=0;mode_=Mode::Playing;transition();return;}
         switch(mode_){
         case Mode::Empty:
-            alt().len=0;cur().len=0;undo_=redo_=false;pos_=0;mode_=Mode::Recording;break;
+            alt().len=0;cur().len=0;undo_=redo_=clearedHistory_=false;pos_=0;mode_=Mode::Recording;break;
         case Mode::Recording:finishRecord();break;
         case Mode::Stopped: play();break;
         case Mode::Playing:beginEdit(Edit::Overdub);break;
@@ -475,19 +486,21 @@ public:
         if(!cur().len||edit_!=Edit::None)return;
         pad_=-1;pos_=0;mode_=Mode::Playing;stopArmed_=false;align();transition();
     }
+    void cancelStopTap(){stopArmed_=false;}
     void stop(){
-        scratchEnd();cancelCopy();
+        cancelStopTap();scratchEnd();cancelCopy();
         if(mode_==Mode::Recording)finishRecord();
         finishOverdub();
         pad_=-1;pos_=0;mode_=cur().len?Mode::Stopped:Mode::Empty;transition();
     }
     void stopTap(){
-        if(stopArmed_&&clock_-lastStop_<=std::uint64_t(sr_*.30)){clear();stopArmed_=false;}
-        else{stop();lastStop_=clock_;stopArmed_=true;}
+        if(stopArmed_&&mode_==Mode::Stopped&&cur().len&&clock_-lastStop_<=std::uint64_t(sr_*.30)){clear();}
+        else{stop();lastStop_=clock_;stopArmed_=cur().len!=0;}
     }
     void clear(){
         stop();if(!cur().len)return;
-        alt().len=0;current_=1-current_;history();mode_=Mode::Empty;transition();
+        clearedLoopBeats_=loopBeats_;clearedTempoSynced_=tempoSynced_;
+        alt().len=0;current_=1-current_;history();clearedHistory_=true;mode_=Mode::Empty;transition();
     }
     void doubleLength(){beginEdit(Edit::Double);}
     void keepFirst(){beginEdit(Edit::First);}
