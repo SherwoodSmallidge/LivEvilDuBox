@@ -17,7 +17,7 @@ jobs:
 
       - name: Extract LivEvil DuBox
         run: unzip -q LivEvilDuBox-0.3.0-source.zip -d source
-
+        run: unzip -q LivEvilDuBox-0.3.0-source*.zip -d source
       - name: Download official MPC SDK
         run: git clone --depth 1 https://github.com/inmusic-software/mpc-plugin-builder-sdk.git sdk
 
