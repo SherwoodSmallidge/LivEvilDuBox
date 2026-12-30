@@ -35,7 +35,7 @@ jobs:
           echo "Source file inventory:"
           find source/LivEvilDuBox -type f | sort
           echo "C/C++ source and headers:"
-          find source/LivEvilDuBox -type f \\( -name '*.cpp' -o -name '*.cc' -o -name '*.c' -o -name '*.h' -o -name '*.hpp' \\) | sort
+          find source/LivEvilDuBox -type f \( -name '*.cpp' -o -name '*.cc' -o -name '*.c' -o -name '*.h' -o -name '*.hpp' \) | sort
 
       - name: Upload extracted source for review
         uses: actions/upload-artifact@v4
