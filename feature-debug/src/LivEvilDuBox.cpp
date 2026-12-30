@@ -99,6 +99,7 @@ class LivEvilDuBox final : public mpc::Plugin {
     static constexpr unsigned tableRows=7,tableFields=9;
     enum RowField {rowName,rowChannel,rowType,rowNumber,rowMin,rowMax,rowReverse,rowCut,rowPick};
     int tablePage_=-1,tableScroll_=-1;
+    bool restoreTableScroll_=false;
     std::array<int,tableRows> tableIndex_{};
     std::array<std::uint32_t,tableRows> tableCache_{};
     int displayTick_=0;
@@ -124,7 +125,8 @@ class LivEvilDuBox final : public mpc::Plugin {
     void tableEditor(){
         unsigned count=pageLength(selectedPage_);
         int scroll=std::clamp(getInt(MapScroll),0,std::max(0,int(count)-int(tableRows)));
-        if(selectedPage_!=tablePage_){scroll=0;}
+        if(selectedPage_!=tablePage_&&!restoreTableScroll_){scroll=0;}
+        restoreTableScroll_=false;
         if(scroll!=getInt(MapScroll))set(MapScroll,scroll);
         if(tablePage_!=selectedPage_||scroll!=tableScroll_){
             tablePage_=selectedPage_;tableScroll_=scroll;
@@ -132,7 +134,16 @@ class LivEvilDuBox final : public mpc::Plugin {
             for(unsigned r=0;r<tableRows;++r)showTableRow(r,unsigned(scroll)+r<count?int(start+unsigned(scroll)+r):-1);
         }else for(unsigned r=0;r<tableRows;++r){
             int index=tableIndex_[r];
-            if(index<0)continue;
+            // Row names are derived labels, never editable host values.
+            if(getInt(tableParam(r,rowName))!=index+1)set(tableParam(r,rowName),index+1);
+            if(index<0){
+                // A host may write automation into an unused row: discard it.
+                if(getInt(tableParam(r,rowChannel))||getInt(tableParam(r,rowType))||
+                    getInt(tableParam(r,rowNumber))||getInt(tableParam(r,rowMin))||
+                    getInt(tableParam(r,rowMax))!=127||getBool(tableParam(r,rowReverse))||
+                    getBool(tableParam(r,rowCut))||getBool(tableParam(r,rowPick)))showTableRow(r,-1);
+                continue;
+            }
             C c=livevil::pageFunctions[index].control;
             if(published_[unsigned(c)].load()!=tableCache_[r]){
                 showTableRow(r,index);continue;
@@ -216,7 +227,12 @@ class LivEvilDuBox final : public mpc::Plugin {
     void editor(){
         if(reload_.exchange(false)){
             for(unsigned i=0;i<nc;++i)publish(C(i),livevil::unpackBinding(published_[i].load()));
-            learning_=false;set(MapLearn,0);showMapping();tablePage_=-1;suppressedLearnRelease_=C::Count;
+            // The decoded bank is authoritative, not the stale editor fields.
+            selectedRow_=std::clamp(getInt(MapFunction),0,int(livevil::pageFunctionCount)-1);
+            selectedPage_=int(livevil::pageFunctions[selectedRow_].page)-1;
+            set(MapPage,selectedPage_);
+            learning_=false;set(MapLearn,0);showMapping();tablePage_=-1;
+            restoreTableScroll_=true;suppressedLearnRelease_=C::Count;
         }
         int page=getInt(MapPage),row=getInt(MapFunction);
         if(page!=selectedPage_&&row==selectedRow_){
@@ -271,7 +287,7 @@ class LivEvilDuBox final : public mpc::Plugin {
     static mpc::PluginInfo makeInfo(){
         mpc::PluginInfo i;
         i.name="LivEvil DuBox";i.vendor="KingDubby FXs";
-        i.uniqueId=MPC_FOURCC('L','v','D','b');i.version=303;
+        i.uniqueId=MPC_FOURCC('L','v','D','b');i.version=304;
         i.isInstrument=false;i.numInputs=2;i.numOutputs=2;i.wantsMidi=true;
         return i;
     }
@@ -411,7 +427,16 @@ public:
     }
     void reset() override {
         performance_.resetTransient();midi_.resetGates();beatLamp_.reset();suppressedLearnRelease_=C::Count;
-        armed_=false;tablePage_=-1;tableScroll_=-1;
+        armed_=false;tablePage_=-1;tableScroll_=-1;restoreTableScroll_=true;
+        // Never replay a physical press, editor command, or scratch movement
+        // from a project chunk. Persistent knobs and switches are untouched.
+        for(P p:{InMute,OutMute,Transport,Stop,Double,First,Second,Undo,Redo,
+            Reverse,Pad1,Pad2,Pad3,Pad4,Trem,Tube,EchoOn,LoopMute,VerbOn,
+            PhaseOn,RevEchoOn,ChorusOn,Clear,Rnd,Set1,Set2,Unlatch,Rec,Play,
+            Overdub,Half,Normal,Twice,Sync,Pitch2,Pitch5,Pitch7,PitchEnable,
+            MapLearn,MapCut,MapClear,MapSave,MapLoad,VinylFwd,VinylBack,Wheel})set(p,0);
+        for(unsigned r=0;r<tableRows;++r){set(tableParam(r,rowCut),0);set(tableParam(r,rowPick),0);}
+        editorActions_.fill(false);learning_=false;midiLight_=0;displayTick_=0;
     }
     void process(mpc::ProcessContext& ctx) override {
         if(ctx.numFrames<=0||ctx.numOutputs<2||!ctx.outputs||!ctx.outputs[0]||!ctx.outputs[1])return;
