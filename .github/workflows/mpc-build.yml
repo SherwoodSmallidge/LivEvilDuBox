@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - '.github/workflows/mpc-build.yml'
+      - 'LivEvilDuBox-0.3.0-source*.zip'
 
 permissions:
   contents: read
@@ -16,8 +17,18 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Extract LivEvil DuBox
-        run: unzip -q LivEvilDuBox-0.3.0-source.zip -d source
-        run: unzip -q LivEvilDuBox-0.3.0-source*.zip -d source
+        shell: bash
+        run: |
+          shopt -s nullglob
+          archives=(LivEvilDuBox-0.3.0-source*.zip)
+          if [[ ${#archives[@]} -ne 1 ]]; then
+            echo "Expected exactly one version 0.3.0 source ZIP"
+            ls -la
+            exit 1
+          fi
+          unzip -q "${archives[0]}" -d source
+          test -d source/LivEvilDuBox
+
       - name: Download official MPC SDK
         run: git clone --depth 1 https://github.com/inmusic-software/mpc-plugin-builder-sdk.git sdk
 
